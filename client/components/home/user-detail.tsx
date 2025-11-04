@@ -33,7 +33,7 @@ export default function UserDetail() {
   }, [user, accessToken, router]);
 
   if (!user) {
-    return null; // Will redirect
+    return null;
   }
 
   const copyToClipboard = (text: string, label: string) => {
@@ -202,25 +202,6 @@ export default function UserDetail() {
                 </CardContent>
               </Card>
             </div>
-
-            {/* Token Info (Optional - Dev Only) */}
-            {process.env.NODE_ENV === "development" && (
-              <Card className="bg-black/20 border-white/10">
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-lg text-yellow-500">
-                    Access Token (Dev Only)
-                  </CardTitle>
-                  <CardDescription className="text-white/50">
-                    Never share this in production
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <code className="text-xs text-white/70 break-all font-mono bg-black/30 p-2 rounded block">
-                    {accessToken}
-                  </code>
-                </CardContent>
-              </Card>
-            )}
           </div>
 
           <div className="mt-8 text-center">
