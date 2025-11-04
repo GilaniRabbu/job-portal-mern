@@ -2,10 +2,30 @@
 import React from "react";
 import Link from "next/link";
 import ContainerWrapper from "../common/ContainerWrapper";
-import { ChevronDown, LayoutGrid } from "lucide-react";
+import { ChevronDown, LayoutGrid, LogOut } from "lucide-react";
 import Logo from "./Logo";
+import { useSelector, useDispatch } from "react-redux";
+import { RootState } from "@/redux/rootReducer";
+import { removeCredentials } from "@/redux/slice/authSlice";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+import Cookies from "js-cookie";
 
 const DesktopHeader = () => {
+  const { user, accessToken } = useSelector((state: RootState) => state.auth);
+  const dispatch = useDispatch();
+  const router = useRouter();
+
+  const isLoggedIn = !!accessToken && !!user;
+
+  const handleLogout = () => {
+    dispatch(removeCredentials());
+    localStorage.removeItem("accessToken");
+    Cookies.remove("accessToken");
+    toast.success("Logged out");
+    router.push("/login");
+  };
+
   return (
     <div className="bg-[#071400]">
       <ContainerWrapper className="py-5 hidden lg:block">
@@ -19,6 +39,21 @@ const DesktopHeader = () => {
           </div>
 
           <div className="flex items-center gap-5">
+            {isLoggedIn ? (
+              <>
+                <div className="flex items-center gap-2 text-white">
+                  <span className="font-medium">{user.name}</span>
+                  <ChevronDown size={16} />
+                </div>
+                <button
+                  onClick={handleLogout}
+                  className="flex items-center gap-1 text-[#05AF2B] hover:underline"
+                >
+                  <LogOut size={16} /> Logout
+                </button>
+              </>
+            ) : (
+              <>
             <div className="relative w-xs p-2 rounded-lg bg-white/10">
               <button className="px-3 py-2 rounded-md text-white bg-white/20">
                 Freelancer
@@ -36,7 +71,8 @@ const DesktopHeader = () => {
               className="px-4 py-2 rounded-full text-white bg-[#05AF2B]"
             >
               Registration
-            </Link>
+            </Link></>
+            )}
           </div>
         </div>
       </ContainerWrapper>

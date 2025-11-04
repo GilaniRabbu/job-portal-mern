@@ -25,20 +25,12 @@ export default function LoginForm() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
     try {
-      const res = await loginUser(formData).unwrap();
-      if (res.success) {
-        localStorage.setItem("accessToken", res.data.accessToken);
-        Cookies.set("accessToken", res.data.accessToken, {
-          secure: true,
-          sameSite: "strict",
-        });
-        toast.success(res.message);
-        router.push("/");
-      }
+      await loginUser(formData).unwrap();
+      toast.success("Login successful!");
+      router.push("/user-detail");
     } catch (error: any) {
-      toast.error("Login failed. Please try again.");
+      toast.error(error?.data?.message || "Login failed");
     }
   };
 

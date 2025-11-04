@@ -1,31 +1,51 @@
-import { createSlice } from "@reduxjs/toolkit";
+import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
-// Define User type (matches login response)
-interface User {
+export interface User {
+  _id: string;
   id: string;
   name: string;
   email: string;
+  role: string;
+  userStatus: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
 interface AuthState {
   user: User | null;
-  token: string | null;
+  accessToken: string | null;
+  refreshToken: string | null;
 }
+
+const initialState: AuthState = {
+  user: null,
+  accessToken: null,
+  refreshToken: null,
+};
 
 const authSlice = createSlice({
   name: "auth",
-  initialState: { user: null, token: null } as AuthState,
+  initialState,
   reducers: {
-    setUser: (state, action: { payload: { user: User; token: string } }) => {
+    setCredentials: (
+      state,
+      action: PayloadAction<{
+        user: User;
+        accessToken: string;
+        refreshToken: string;
+      }>
+    ) => {
       state.user = action.payload.user;
-      state.token = action.payload.token;
+      state.accessToken = action.payload.accessToken;
+      state.refreshToken = action.payload.refreshToken;
     },
-    removeUser: (state) => {
+    removeCredentials: (state) => {
       state.user = null;
-      state.token = null;
+      state.accessToken = null;
+      state.refreshToken = null;
     },
   },
 });
 
-export const { setUser, removeUser } = authSlice.actions;
+export const { setCredentials, removeCredentials } = authSlice.actions;
 export default authSlice.reducer;
