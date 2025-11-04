@@ -18,53 +18,38 @@ const createJob = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
-const getJobs = catchAsync(async (req: Request, res: Response) => {
-  const authUserId = (req.user as any).id;
-  const filterUserId = req.query.userId as string;
-  const userId = filterUserId || authUserId;
+const getMyJobs = catchAsync(async (req: Request, res: Response) => {
+  const userId = (req.user as any).id;
 
-  // Parse pagination params
-  const paginationOptions: IPaginationOptions = {
-    page: parseInt(req.query.page as string),
-    limit: parseInt(req.query.limit as string),
-    sortBy: req.query.sortBy as string,
-    sortOrder: req.query.sortOrder as 'asc' | 'desc',
-  };
-  const pagination = paginationHelpers.calculatePagination(paginationOptions);
-
-  // Cast sortOrder to match IPaginationOptions
-  const typedPagination: IPaginationOptions = {
-    ...pagination,
-    sortOrder: pagination.sortOrder as 'asc' | 'desc', // Safe: helper ensures 'asc' or 'desc'
-  };
-
-  const result = await JobService.getJobs(userId, typedPagination);
+  const jobs = await JobService.getMyJobs(userId);
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
-    message: 'Jobs retrieved successfully',
-    data: result,
+    message: 'Your jobs retrieved successfully',
+    data: jobs,
   });
 });
 
 const getAllJobs = catchAsync(async (req: Request, res: Response) => {
-  // Parse pagination params
-  const paginationOptions: IPaginationOptions = {
-    page: parseInt(req.query.page as string),
-    limit: parseInt(req.query.limit as string),
-    sortBy: req.query.sortBy as string,
-    sortOrder: req.query.sortOrder as 'asc' | 'desc',
+  const paginationOptions: IPaginationOptions & { search?: string } = {
+    page: req.query.page ? parseInt(req.query.page as string, 10) : undefined,
+    limit: req.query.limit
+      ? parseInt(req.query.limit as string, 10)
+      : undefined,
+    sortBy: (req.query.sortBy as string) || undefined,
+    sortOrder:
+      req.query.sortOrder === 'asc' || req.query.sortOrder === 'desc'
+        ? req.query.sortOrder
+        : undefined,
+    search: (req.query.search as string)?.trim() || undefined,
   };
+
   const pagination = paginationHelpers.calculatePagination(paginationOptions);
-
-  // Cast sortOrder to match IPaginationOptions
-  const typedPagination: IPaginationOptions = {
+  const result = await JobService.getAllJobs({
     ...pagination,
-    sortOrder: pagination.sortOrder as 'asc' | 'desc', // Safe: helper ensures 'asc' or 'desc'
-  };
-
-  const result = await JobService.getJobs(undefined, typedPagination);
+    search: paginationOptions.search,
+  });
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
@@ -102,7 +87,7 @@ const deleteJob = catchAsync(async (req: Request, res: Response) => {
 
 export const JobController = {
   createJob,
-  getJobs,
+  getMyJobs,
   getAllJobs,
   updateJob,
   deleteJob,

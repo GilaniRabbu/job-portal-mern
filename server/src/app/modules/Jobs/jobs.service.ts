@@ -1,7 +1,7 @@
 import httpStatus from 'http-status';
 import ApiError from '../../../errors/ApiErrors';
 import Job from './jobs.model';
-import { IPaginationOptions } from '../../../interfaces/paginations'; // Import interface
+import { IPaginationOptions } from '../../../interfaces/paginations';
 
 const createJob = async (payload: any, userId: string): Promise<any> => {
   const job = await Job.create({ ...payload, createdBy: userId });
@@ -9,33 +9,34 @@ const createJob = async (payload: any, userId: string): Promise<any> => {
   return job;
 };
 
-const getJobs = async (
-  userId?: string,
-  options: IPaginationOptions = {} // Use typed pagination options
-): Promise<{
-  jobs: any[];
-  total: number;
-  page: number;
-  totalPages: number;
-}> => {
+const getMyJobs = async (userId: string): Promise<any[]> => {
+  return await Job.find({ createdBy: userId })
+    .populate('createdBy', 'name')
+    .sort({ createdAt: -1 })
+    .lean();
+};
+
+const getAllJobs = async (
+  options: IPaginationOptions & { search?: string } = {}
+): Promise<any> => {
   const {
     page = 1,
-    limit = 10,
+    limit = 6,
     sortBy = 'createdAt',
     sortOrder = 'desc',
+    search,
   } = options;
+
   const skip = (page - 1) * limit;
-
-  const filter: any = {};
-  if (userId) {
-    filter.createdBy = userId;
-  }
-
-  // Build sort object
   const sort: any = {};
   sort[sortBy] = sortOrder === 'asc' ? 1 : -1;
 
-  // Parallel queries for efficiency
+  const filter: any = {};
+  if (search) {
+    const regex = new RegExp(search, 'i');
+    filter.$or = [{ title: regex }, { description: regex }];
+  }
+
   const [jobs, total] = await Promise.all([
     Job.find(filter)
       .populate('createdBy', 'name')
@@ -83,7 +84,8 @@ const deleteJob = async (jobId: string, userId: string): Promise<any> => {
 
 export const JobService = {
   createJob,
-  getJobs,
+  getMyJobs,
+  getAllJobs,
   updateJob,
   deleteJob,
 };

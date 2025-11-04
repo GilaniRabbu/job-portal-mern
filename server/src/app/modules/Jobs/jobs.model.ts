@@ -38,7 +38,7 @@ JobSchema.virtual('postedBy', {
   localField: 'createdBy',
   foreignField: '_id',
   justOne: true,
-  options: { select: 'name' }, // Only fetch name, not full user
+  options: { select: 'name' },
 });
 
 const Job = model('Job', JobSchema);
