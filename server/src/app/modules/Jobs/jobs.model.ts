@@ -12,10 +12,9 @@ const JobSchema = new Schema(
       default: [],
       validate: [Array.isArray, 'Tags must be an array of strings'],
     },
-    categories: {
-      type: [String],
-      default: [],
-      validate: [Array.isArray, 'Categories must be an array of strings'],
+    workplace: {
+      type: String,
+      required: [true, 'Workplace is required'],
     },
 
     createdBy: {
