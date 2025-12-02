@@ -76,7 +76,7 @@ export default function GetAllJobs() {
   return (
     <section className="py-10 lg:py-24">
       <ContainerWrapper className="flex flex-col items-center">
-        <div className="bg-[#071400] rounded-2xl max-w-5xl w-full p-8 lg:p-12 shadow-lg text-white">
+        <div className="max-w-7xl w-full p-8 lg:p-12 text-black">
           <h1 className="text-2xl font-bold mb-6 text-center">All Jobs</h1>
 
           {/* Search + Sorting + Reset */}
@@ -167,60 +167,54 @@ export default function GetAllJobs() {
             </div>
           ) : jobs.length > 0 ? (
             <>
-              <div className="space-y-6">
+              <div className="space-y-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 {jobs.map((job) => (
                   <div
                     key={job._id}
-                    className="p-6 bg-black/20 rounded-xl border border-white/10 hover:bg-black/30 transition-all duration-200"
+                    className="p-6 bg-black/20 w-full max-w-md mx-auto rounded-2xl shadow-lg border border-white/10 hover:bg-black/30 transition-all duration-200"
                   >
-                    <h3 className="text-lg font-semibold text-white">
-                      {job.title}
-                    </h3>
-                    <p className="text-white/70 mt-1 line-clamp-2 text-sm">
-                      {job.description}
-                    </p>
-
-                    <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm text-white/60">
-                      <p>
-                        Posted by:{" "}
-                        <span className="text-white/90">
-                          {job.createdBy?.name || "Unknown"}
-                        </span>
-                      </p>
-                      <p>
-                        Type:{" "}
-                        <span className="text-white/90">{job.projectType}</span>
-                      </p>
-                      <p>
-                        Price:{" "}
-                        <span className="text-white/90">{job.priceRange}</span>
-                      </p>
-                      {job.tags?.length > 0 && (
-                        <p className="sm:col-span-2">
-                          Tags:{" "}
-                          <span className="text-white/90">
-                            {job.tags.join(", ")}
-                          </span>
-                        </p>
-                      )}
-                      {job.categories?.length > 0 && (
-                        <p className="sm:col-span-2">
-                          Categories:{" "}
-                          <span className="text-white/90">
-                            {job.categories.join(", ")}
-                          </span>
-                        </p>
-                      )}
-                    </div>
-
-                    <p className="text-xs text-white/50 mt-3">
-                      Created:{" "}
+                    <p className="text-sm text-muted-foreground mb-4">
                       {new Date(job.createdAt).toLocaleDateString("en-US", {
                         year: "numeric",
                         month: "short",
                         day: "numeric",
                       })}
                     </p>
+                    <h3 className="text-2xl font-bold text-foreground mb-4">
+                      {job.title}
+                    </h3>
+                    <div className="flex items-center justify-between bg-muted p-4 rounded-lg mb-6">
+                      <p className="text-lg font-bold text-foreground">
+                        Price:{" "}
+                        <span className="text-white/90">{job.priceRange}</span>
+                      </p>
+                    </div>
+                    <p className="text-base text-muted-foreground leading-relaxed mb-6">
+                      {job.description}
+                    </p>
+                    <p className="sm:col-span-2">
+                      Workplace:{" "}
+                      <span className="text-white/90">{job.workplace}</span>
+                    </p>
+                    <p>
+                      Type:{" "}
+                      <span className="text-white/90">{job.projectType}</span>
+                    </p>
+                    {job.tags?.length > 0 && (
+                      <p className="sm:col-span-2">
+                        Tags:{" "}
+                        <span className="text-white/90">
+                          {job.tags.join(", ")}
+                        </span>
+                      </p>
+                    )}
+                    <p>
+                      Posted by:{" "}
+                      <span className="text-white/90">
+                        {job.createdBy?.name || "Unknown"}
+                      </span>
+                    </p>
+                    <button>Apply Now</button>
                   </div>
                 ))}
               </div>

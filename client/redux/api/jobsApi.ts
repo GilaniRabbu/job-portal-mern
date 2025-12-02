@@ -10,7 +10,7 @@ export interface Job {
   priceRange: string;
   description: string;
   tags: string[];
-  categories: string[];
+  workplace: string;
   createdBy: {
     _id: string;
     name: string;
