@@ -1,22 +1,14 @@
 import { Request, Response, NextFunction } from 'express';
-import { ZodError } from 'zod';
+import { AnyZodObject } from 'zod';
 
-const validateRequest = (schema: any) => {
-  return (req: Request, res: Response, next: NextFunction) => {
+const validateRequest = (schema: AnyZodObject) => {
+  return async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const parsed = schema.parse(req.body);
+      const parsed = await schema.parseAsync(req.body);
       req.body = parsed;
-      next();
+      return next();
     } catch (error) {
-      if (error instanceof ZodError) {
-        // Handle validation error from Zod
-        return res.status(400).json({
-          success: false,
-          message: 'Validation failed',
-          errors: error.errors,
-        });
-      }
-      next(error);
+      return next(error);
     }
   };
 };

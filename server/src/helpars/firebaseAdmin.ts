@@ -1,8 +1,12 @@
 import admin from 'firebase-admin';
-import { serviceAccount } from '../config/serviceAccount';
+import { getServiceAccount } from '../config/serviceAccount';
 
-admin.initializeApp({
-  credential: admin.credential.cert(serviceAccount as unknown as string),
-});
+const serviceAccount = getServiceAccount();
+
+if (serviceAccount && admin.apps.length === 0) {
+  admin.initializeApp({
+    credential: admin.credential.cert(serviceAccount),
+  });
+}
 
 export default admin;

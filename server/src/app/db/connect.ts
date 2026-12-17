@@ -1,30 +1,47 @@
-import dotenv from 'dotenv';
 import mongoose from 'mongoose';
-
-dotenv.config();
-
-const MONGODB_URI = process.env.DATABASE_URL || '';
-
-if (!MONGODB_URI) {
-  throw new Error('Please define the MONGODB_URI environment variable in .env');
-}
+import config from '../../config';
 
 let isConnected = false;
+let connectionPromise: Promise<void> | null = null;
 
-const connectDB = async () => {
+const connectDB = async (): Promise<void> => {
   if (isConnected) return;
+  if (connectionPromise) return connectionPromise;
 
-  try {
-    await mongoose.connect(MONGODB_URI, {
-      // Optional settings
-      dbName: 'job-portal-db', // optional
-    });
-    isConnected = true;
-    console.log('✅ MongoDB connected');
-  } catch (error) {
-    console.error('❌ MongoDB connection failed:', error);
-    throw error;
+  if (!config.database_url) {
+    throw new Error('Please define the DATABASE_URL environment variable in .env');
   }
+
+  connectionPromise = mongoose
+    .connect(config.database_url, {
+      dbName: 'job-portal-db',
+      serverSelectionTimeoutMS: 10000,
+    })
+    .then(() => {
+      isConnected = true;
+      console.log('MongoDB connected');
+    })
+    .catch((error) => {
+      isConnected = false;
+      console.error('MongoDB connection failed:', error);
+      throw error;
+    })
+    .finally(() => {
+      connectionPromise = null;
+    });
+
+  return connectionPromise;
+};
+
+mongoose.connection.on('disconnected', () => {
+  isConnected = false;
+});
+
+export const disconnectDB = async (): Promise<void> => {
+  if (mongoose.connection.readyState !== 0) {
+    await mongoose.disconnect();
+  }
+  isConnected = false;
 };
 
 export default connectDB;

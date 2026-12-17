@@ -3,33 +3,37 @@ import multer from 'multer';
 import path from 'path';
 import { v4 as uuidv4 } from 'uuid';
 import slugify from '../utils/slugify';
+import ApiError from '../errors/ApiErrors';
+import httpStatus from 'http-status';
 
-export const fileFilter = (req: any, file: any, cb: any) => {
-  const allowedMimeTypes = [
-    'image/jpeg',
-    'image/png',
-    'image/gif',
-    'image/bmp',
-    'image/tiff',
-    'image/webp',
-    'audio/mpeg',
-    'video/mp4',
-  ];
+const allowedMimeTypes = [
+  'image/jpeg',
+  'image/png',
+  'image/gif',
+  'image/bmp',
+  'image/tiff',
+  'image/webp',
+  'audio/mpeg',
+  'video/mp4',
+];
 
-  if (
-    allowedMimeTypes.includes(file.mimetype) ||
-    file.mimetype.startsWith('image/')
-  ) {
+export const fileFilter = (
+  _req: Express.Request,
+  file: Express.Multer.File,
+  cb: multer.FileFilterCallback
+) => {
+  if (allowedMimeTypes.includes(file.mimetype)) {
     cb(null, true);
   } else {
-    cb(new Error('Invalid file type'), false);
+    cb(new ApiError(httpStatus.BAD_REQUEST, 'Invalid file type'));
   }
 };
 
 // local file storage
 export const createStorage = (folder?: string) => {
-  const uploadFolder = folder
-    ? path.join(process.cwd(), 'uploads', folder)
+  const safeFolder = folder ? path.basename(folder) : undefined;
+  const uploadFolder = safeFolder
+    ? path.join(process.cwd(), 'uploads', safeFolder)
     : path.join(process.cwd(), 'uploads');
 
   if (!fs.existsSync(uploadFolder)) {
@@ -37,16 +41,19 @@ export const createStorage = (folder?: string) => {
   }
 
   return multer.diskStorage({
-    destination: function (req, file, cb) {
+    destination: function (_req, _file, cb) {
       cb(null, uploadFolder);
     },
-    filename: function (req, file, cb) {
+    filename: function (_req, file, cb) {
       const uniqueSuffix = `${uuidv4()}-${Date.now()}`;
-      const fileExtension = path.extname(file.originalname);
+      const fileExtension = path
+        .extname(file.originalname)
+        .replace(/[^.\w]/g, '')
+        .toLowerCase();
 
-      const slugifiedName = slugify(
-        path.basename(file.originalname, fileExtension)
-      );
+      const slugifiedName =
+        slugify(path.basename(file.originalname, path.extname(file.originalname))) ||
+        'file';
 
       const fileName = `${slugifiedName}-${uniqueSuffix}${fileExtension}`;
 
@@ -55,21 +62,26 @@ export const createStorage = (folder?: string) => {
   });
 };
 
+const uploadLimits = { fileSize: 10 * 1024 * 1024 };
+
 // Upload messageImages
 const uploadMessageImages = multer({
   storage: createStorage('messages'),
   fileFilter: fileFilter,
+  limits: uploadLimits,
 }).fields([{ name: 'messageImages', maxCount: 10 }]);
 
 // File uploader for profile images
 const uploadProfileImage = multer({
   storage: createStorage('profile'),
   fileFilter: fileFilter,
+  limits: uploadLimits,
 }).single('profileImage');
 
 const upload = multer({
   storage: createStorage(),
   fileFilter: fileFilter,
+  limits: uploadLimits,
 });
 
 export const fileUploader = {

@@ -3,15 +3,22 @@ import {
   PutObjectCommand,
   S3Client,
 } from '@aws-sdk/client-s3';
+import path from 'path';
+import { v4 as uuidv4 } from 'uuid';
 import config from '../config';
+import slugify from './slugify';
+
+const endpoint = (
+  config.s3.do_space_endpoint || 'https://nyc3.digitaloceanspaces.com'
+).replace(/^https?:\/\//, '');
 
 // Configure DigitalOcean Spaces
 const s3 = new S3Client({
   region: 'nyc3',
-  endpoint: config.s3.do_space_endpoint,
+  endpoint: config.s3.do_space_endpoint || `https://${endpoint}`,
   credentials: {
-    accessKeyId: config.s3.do_space_accesskey || '', // Ensure this is never undefined
-    secretAccessKey: config.s3.do_space_secret_key || '', // Ensure this is never undefined
+    accessKeyId: config.s3.do_space_accesskey || '',
+    secretAccessKey: config.s3.do_space_secret_key || '',
   },
 });
 
@@ -20,27 +27,34 @@ export const uploadFileToSpace = async (
   file: Express.Multer.File,
   folder: string
 ) => {
-  if (!process.env.DO_SPACE_BUCKET) {
+  const bucket = config.s3.do_space_bucket;
+  if (!bucket) {
     throw new Error(
       'DO_SPACE_BUCKET is not defined in the environment variables.'
     );
   }
 
+  const safeFolder = path.basename(folder || 'uploads');
+  const extension = path
+    .extname(file.originalname)
+    .replace(/[^.\w]/g, '')
+    .toLowerCase();
+  const baseName =
+    slugify(path.basename(file.originalname, path.extname(file.originalname))) ||
+    'file';
+  const key = `${safeFolder}/${Date.now()}-${baseName}-${uuidv4()}${extension}`;
+
   const params = {
-    Bucket: process.env.DO_SPACE_BUCKET, // Your Space name
-    Key: `${folder}/${Date.now()}_${file.originalname}`, // Object key in the Space
-    Body: file.buffer, // Use the buffer from the memory storage
+    Bucket: bucket,
+    Key: key,
+    Body: file.buffer,
     ContentType: file.mimetype,
-    ACL: 'public-read' as ObjectCannedACL, // Make the object publicly accessible
+    ACL: 'public-read' as ObjectCannedACL,
   };
-  // console.log(params,"check params")
 
   try {
     await s3.send(new PutObjectCommand(params));
-    // console.log(result, "check result");
-    return `https://${config.s3.do_space_bucket}.${(
-      config.s3.do_space_endpoint || 'nyc3.digitaloceanspaces.com'
-    ).replace('https://', '')}/${params.Key}`;
+    return `https://${bucket}.${endpoint}/${key}`;
   } catch (error) {
     console.error('Error uploading file:', error);
     throw error;

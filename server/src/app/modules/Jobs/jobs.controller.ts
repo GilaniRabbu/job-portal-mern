@@ -6,8 +6,13 @@ import { JobService } from './jobs.service';
 import { paginationHelpers } from '../../../helpars/paginationHelper';
 import { IPaginationOptions } from '../../../interfaces/paginations';
 
+const getUserId = (req: Request): string => {
+  const user = req.user as any;
+  return String(user?.id || user?._id || '');
+};
+
 const createJob = catchAsync(async (req: Request, res: Response) => {
-  const userId = (req.user as any).id;
+  const userId = getUserId(req);
   const result = await JobService.createJob(req.body, userId);
 
   sendResponse(res, {
@@ -19,7 +24,7 @@ const createJob = catchAsync(async (req: Request, res: Response) => {
 });
 
 const getMyJobs = catchAsync(async (req: Request, res: Response) => {
-  const userId = (req.user as any).id;
+  const userId = getUserId(req);
 
   const jobs = await JobService.getMyJobs(userId);
 
@@ -33,16 +38,21 @@ const getMyJobs = catchAsync(async (req: Request, res: Response) => {
 
 const getAllJobs = catchAsync(async (req: Request, res: Response) => {
   const paginationOptions: IPaginationOptions & { search?: string } = {
-    page: req.query.page ? parseInt(req.query.page as string, 10) : undefined,
-    limit: req.query.limit
-      ? parseInt(req.query.limit as string, 10)
+    page: req.query.page
+      ? parseInt(String(req.query.page), 10)
       : undefined,
-    sortBy: (req.query.sortBy as string) || undefined,
+    limit: req.query.limit
+      ? parseInt(String(req.query.limit), 10)
+      : undefined,
+    sortBy: typeof req.query.sortBy === 'string' ? req.query.sortBy : undefined,
     sortOrder:
       req.query.sortOrder === 'asc' || req.query.sortOrder === 'desc'
         ? req.query.sortOrder
         : undefined,
-    search: (req.query.search as string)?.trim() || undefined,
+    search:
+      typeof req.query.search === 'string' && req.query.search.trim()
+        ? req.query.search.trim().slice(0, 100)
+        : undefined,
   };
 
   const pagination = paginationHelpers.calculatePagination(paginationOptions);
@@ -60,7 +70,7 @@ const getAllJobs = catchAsync(async (req: Request, res: Response) => {
 });
 
 const updateJob = catchAsync(async (req: Request, res: Response) => {
-  const userId = (req.user as any).id;
+  const userId = getUserId(req);
   const jobId = req.params.id;
   const result = await JobService.updateJob(jobId, userId, req.body);
 
@@ -73,7 +83,7 @@ const updateJob = catchAsync(async (req: Request, res: Response) => {
 });
 
 const deleteJob = catchAsync(async (req: Request, res: Response) => {
-  const userId = (req.user as any).id;
+  const userId = getUserId(req);
   const jobId = req.params.id;
   await JobService.deleteJob(jobId, userId);
 

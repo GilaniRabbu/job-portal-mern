@@ -1,18 +1,36 @@
-import jwt, { JwtPayload, Secret, SignOptions } from 'jsonwebtoken';
+import jwt, {
+  JsonWebTokenError,
+  JwtPayload,
+  Secret,
+  SignOptions,
+  TokenExpiredError,
+} from 'jsonwebtoken';
 import config from '../config';
 import ApiError from '../errors/ApiErrors';
 import httpStatus from 'http-status';
+
+type ExpiresIn = `${number}${'ms' | 's' | 'm' | 'h' | 'd' | 'w' | 'y'}`;
+
+const assertSecret = (secret: Secret | undefined) => {
+  if (!secret) {
+    throw new ApiError(
+      httpStatus.INTERNAL_SERVER_ERROR,
+      'JWT secret is not configured'
+    );
+  }
+};
 
 // Generic Token Generator
 const generateToken = (
   payload: Record<string, unknown>,
   secret: Secret,
-  expiresIn: string
+  expiresIn: string = '1d'
 ): string => {
+  assertSecret(secret);
+
   const options: SignOptions = {
     algorithm: 'HS256',
-    expiresIn:
-      expiresIn as `${number}${'ms' | 's' | 'm' | 'h' | 'd' | 'w' | 'y'}`,
+    expiresIn: expiresIn as ExpiresIn,
   };
 
   return jwt.sign(payload, secret, options);
@@ -20,28 +38,45 @@ const generateToken = (
 
 // Generic Token Verifier
 const verifyToken = (token: string, secret: Secret): JwtPayload => {
-  return jwt.verify(token, secret) as JwtPayload;
+  assertSecret(secret);
+  return jwt.verify(token, secret, {
+    algorithms: ['HS256'],
+  }) as JwtPayload;
 };
 
 // OTP Token Verifier
 const verifyOtpToken = (otpToken: string, userOtp: string): boolean => {
   try {
-    const decoded = verifyToken(
+    const decoded = jwt.verify(
       otpToken,
-      config.jwt.otp_token_secret as string
-    ) as { email: string; otp: string; exp: number };
+      config.jwt.otp_token_secret as Secret,
+      { algorithms: ['HS256'] }
+    ) as { email?: string; otp?: string };
 
-    if (Date.now() >= decoded.exp * 1000) {
-      throw new ApiError(httpStatus.BAD_REQUEST, 'OTP has expired.');
+    if (!decoded.otp || !userOtp || decoded.otp !== userOtp) {
+      throw new ApiError(httpStatus.BAD_REQUEST, 'Invalid OTP.');
     }
 
-    if (decoded.otp !== userOtp) {
-      throw new ApiError(httpStatus.BAD_REQUEST, 'Invalid OTP.');
+    if (!decoded.email) {
+      throw new ApiError(httpStatus.BAD_REQUEST, 'Invalid OTP token.');
     }
 
     return true;
   } catch (err) {
-    throw new ApiError(httpStatus.BAD_REQUEST, 'Invalid or expired OTP token.');
+    if (err instanceof ApiError) throw err;
+    if (err instanceof TokenExpiredError) {
+      throw new ApiError(httpStatus.BAD_REQUEST, 'OTP has expired.');
+    }
+    if (err instanceof JsonWebTokenError) {
+      throw new ApiError(
+        httpStatus.BAD_REQUEST,
+        'Invalid or expired OTP token.'
+      );
+    }
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      'Invalid or expired OTP token.'
+    );
   }
 };
 
@@ -63,7 +98,7 @@ const generateAccessToken = (payload: {
     );
   }
 
-  return generateToken(payload, accessTokenSecret, expiresIn);
+  return generateToken(payload, accessTokenSecret, expiresIn as string);
 };
 
 // Refresh Token Generator
@@ -78,7 +113,7 @@ const generateRefreshToken = (payload: { id: string }): string => {
     );
   }
 
-  return generateToken(payload, refreshTokenSecret, expiresIn);
+  return generateToken(payload, refreshTokenSecret, expiresIn as string);
 };
 
 export const jwtHelpers = {

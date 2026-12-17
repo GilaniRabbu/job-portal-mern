@@ -1,13 +1,18 @@
 import fs from 'fs';
 import path from 'path';
-import config from '../config';
 
 export const deleteFile = (imageUrl: string) => {
-  const baseUrl = config.backend_image_url;
-  const relativePath = imageUrl.replace(baseUrl as string, '');
-  const afterRelativePath = relativePath.split('/').slice(1).join('/');
-  const fileName = path.basename(afterRelativePath);
-  const absolutePath = path.join(process.cwd(), 'uploads', fileName);
+  if (!imageUrl || typeof imageUrl !== 'string') return;
+
+  const uploadsRoot = path.resolve(process.cwd(), 'uploads');
+  const cleanUrl = imageUrl.split('?')[0];
+  const fileName = path.basename(cleanUrl);
+  const absolutePath = path.resolve(uploadsRoot, fileName);
+
+  // Only allow deleting files that are inside the uploads directory.
+  if (!absolutePath.startsWith(uploadsRoot + path.sep)) {
+    return;
+  }
 
   if (fs.existsSync(absolutePath)) {
     fs.unlink(absolutePath, (err) => {

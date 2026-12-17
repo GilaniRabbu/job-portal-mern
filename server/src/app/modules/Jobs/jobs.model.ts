@@ -1,20 +1,66 @@
 import { Schema, model } from 'mongoose';
 
-const JobSchema = new Schema(
+export interface IJob {
+  title: string;
+  projectType: string;
+  priceRange: string;
+  description: string;
+  tags: string[];
+  categories: string[];
+  workplace?: string;
+  createdBy: Schema.Types.ObjectId;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+const JobSchema = new Schema<IJob>(
   {
-    title: { type: String, required: [true, 'Title is required'] },
-    projectType: { type: String, required: [true, 'Project type is required'] },
-    priceRange: { type: String, required: [true, 'Price range is required'] },
-    description: { type: String, required: [true, 'Description is required'] },
+    title: {
+      type: String,
+      required: [true, 'Title is required'],
+      trim: true,
+      maxlength: [200, 'Title cannot exceed 200 characters'],
+    },
+    projectType: {
+      type: String,
+      required: [true, 'Project type is required'],
+      trim: true,
+      maxlength: [100, 'Project type cannot exceed 100 characters'],
+    },
+    priceRange: {
+      type: String,
+      required: [true, 'Price range is required'],
+      trim: true,
+      maxlength: [100, 'Price range cannot exceed 100 characters'],
+    },
+    description: {
+      type: String,
+      required: [true, 'Description is required'],
+      trim: true,
+      maxlength: [5000, 'Description cannot exceed 5000 characters'],
+    },
 
     tags: {
       type: [String],
       default: [],
-      validate: [Array.isArray, 'Tags must be an array of strings'],
+      validate: {
+        validator: Array.isArray,
+        message: 'Tags must be an array of strings',
+      },
+    },
+    categories: {
+      type: [String],
+      default: [],
+      validate: {
+        validator: Array.isArray,
+        message: 'Categories must be an array of strings',
+      },
     },
     workplace: {
       type: String,
-      required: [true, 'Workplace is required'],
+      trim: true,
+      default: 'Not specified',
+      maxlength: [100, 'Workplace cannot exceed 100 characters'],
     },
 
     createdBy: {
@@ -31,6 +77,8 @@ const JobSchema = new Schema(
   }
 );
 
+JobSchema.index({ createdAt: -1 });
+
 // Virtual for postedBy (user's name)
 JobSchema.virtual('postedBy', {
   ref: 'User',
@@ -40,6 +88,6 @@ JobSchema.virtual('postedBy', {
   options: { select: 'name' },
 });
 
-const Job = model('Job', JobSchema);
+const Job = model<IJob>('Job', JobSchema);
 
 export default Job;

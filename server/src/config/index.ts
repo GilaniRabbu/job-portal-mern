@@ -4,9 +4,10 @@ import path from 'path';
 dotenv.config({ path: path.join(process.cwd(), '.env') });
 
 export default {
-  env: process.env.NODE_ENV,
+  env: process.env.NODE_ENV || 'development',
   frontend_url: process.env.FRONTEND_URL,
   backend_image_url: process.env.BACKEND_IMAGE_URL,
+  database_url: process.env.DATABASE_URL,
   stripe_secret_key: process.env.STRIPE_SECRET_KEY,
   stripe_publishable_key: process.env.STRIPE_PUBLISHABLE_KEY,
   stripe_client_id: process.env.STRIPE_CLIENT_ID,
@@ -23,9 +24,9 @@ export default {
     expires_in: process.env.EXPIRES_IN,
     access_token: process.env.ACCESS_TOKEN,
     access_token_secret: process.env.ACCESS_TOKEN_SECRET,
-    access_token_expires_in: process.env.ACCESS_TOKEN_EXPIRES_IN,
+    access_token_expires_in: process.env.ACCESS_TOKEN_EXPIRES_IN || '1d',
     refresh_token_secret: process.env.REFRESH_TOKEN_SECRET,
-    refresh_token_expires_in: process.env.REFRESH_TOKEN_EXPIRES_IN,
+    refresh_token_expires_in: process.env.REFRESH_TOKEN_EXPIRES_IN || '7d',
     reset_pass_secret: process.env.RESET_PASS_TOKEN,
     reset_pass_token_expires_in: process.env.RESET_PASS_TOKEN_EXPIRES_IN,
     otp_token_secret: process.env.OTP_TOKEN_SECRET,

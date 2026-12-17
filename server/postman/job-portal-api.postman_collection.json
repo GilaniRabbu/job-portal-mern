@@ -1,0 +1,835 @@
+{
+	"info": {
+		"_postman_id": "6e144dca-b7b7-42d2-b750-01de0c0e641a",
+		"name": "Job Portal API",
+		"description": "Postman collection for the Job Portal backend (server). Base URL is set by the {{baseUrl}} variable.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "31935191"
+	},
+	"item": [
+		{
+			"name": "Users",
+			"item": [
+				{
+					"name": "Create User (Signup)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status is 201', function () { pm.response.to.have.status(201); });",
+									"const json = pm.response.json();",
+									"if (json && json.data) { pm.collectionVariables.set('userId', json.data._id || json.data.id || ''); }"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Hakim\",\n  \"email\": \"hakim@gmail.com\",\n  \"password\": \"1234567\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/users/create",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users",
+								"create"
+							]
+						}
+					},
+					"response": [
+						{
+							"name": "Create User (Signup)",
+							"originalRequest": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"name\": \"Hakim\",\n  \"email\": \"hakim@gmail.com\",\n  \"password\": \"1234567\"\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/users/create",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"users",
+										"create"
+									]
+								}
+							},
+							"status": "Created",
+							"code": 201,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "X-Powered-By",
+									"value": "Express"
+								},
+								{
+									"key": "Vary",
+									"value": "Origin"
+								},
+								{
+									"key": "Access-Control-Allow-Credentials",
+									"value": "true"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								},
+								{
+									"key": "Content-Length",
+									"value": "321"
+								},
+								{
+									"key": "ETag",
+									"value": "W/\"141-licLcldM8DocZldHHqPa+FZz1eE\""
+								},
+								{
+									"key": "Date",
+									"value": "Thu, 17 Dec 2026 17:56:02 GMT"
+								},
+								{
+									"key": "Connection",
+									"value": "keep-alive"
+								},
+								{
+									"key": "Keep-Alive",
+									"value": "timeout=5"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"success\": true,\n    \"message\": \"User created successfully\",\n    \"meta\": null,\n    \"data\": {\n        \"name\": \"Hakim\",\n        \"email\": \"hakim@gmail.com\",\n        \"role\": \"USER\",\n        \"userStatus\": \"ACTIVE\",\n        \"isDeleted\": false,\n        \"_id\": \"6b242232e6bc909e237eaa7f\",\n        \"createdAt\": \"2026-12-17T17:56:02.197Z\",\n        \"updatedAt\": \"2026-12-17T17:56:02.197Z\",\n        \"__v\": 0,\n        \"id\": \"6b242232e6bc909e237eaa7f\"\n    }\n}"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Auth",
+			"item": [
+				{
+					"name": "Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+									"const json = pm.response.json();",
+									"if (json && json.data) {",
+									"  if (json.data.accessToken) { pm.collectionVariables.set('accessToken', json.data.accessToken); }",
+									"  if (json.data.refreshToken) { pm.collectionVariables.set('refreshToken', json.data.refreshToken); }",
+									"  if (json.data.user) { pm.collectionVariables.set('userId', json.data.user._id || json.data.user.id || ''); }",
+									"}"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"mdkader@gmail.com\",\n  \"password\": \"1234567\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"login"
+							]
+						}
+					},
+					"response": [
+						{
+							"name": "Login",
+							"originalRequest": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"email\": \"mdkader@gmail.com\",\n  \"password\": \"1234567\"\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/auth/login",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"auth",
+										"login"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "X-Powered-By",
+									"value": "Express"
+								},
+								{
+									"key": "Vary",
+									"value": "Origin"
+								},
+								{
+									"key": "Access-Control-Allow-Credentials",
+									"value": "true"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": "refreshToken=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZiMjQxNmRlZTZiYzkwOWUyMzdlYWE2OCIsImVtYWlsIjoibWRrYWRlckBnbWFpbC5jb20iLCJuYW1lIjoiTWQgS2FkZXIiLCJpYXQiOjE3OTc1Mjg4MTMsImV4cCI6MTc5ODEzMzYxM30.748l8b7ByJwapKWjQxrLyjx0KTnMvNHkRD9UMtYx2oc; Max-Age=604800; Path=/; Expires=Thu, 24 Dec 2026 17:33:33 GMT; HttpOnly; SameSite=Lax"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								},
+								{
+									"key": "Content-Length",
+									"value": "825"
+								},
+								{
+									"key": "ETag",
+									"value": "W/\"339-9wtex6oqsZkQ/S77Z+G171RYyxQ\""
+								},
+								{
+									"key": "Date",
+									"value": "Thu, 17 Dec 2026 17:33:33 GMT"
+								},
+								{
+									"key": "Connection",
+									"value": "keep-alive"
+								},
+								{
+									"key": "Keep-Alive",
+									"value": "timeout=5"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"success\": true,\n    \"message\": \"Login Successful\",\n    \"meta\": null,\n    \"data\": {\n        \"accessToken\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZiMjQxNmRlZTZiYzkwOWUyMzdlYWE2OCIsImVtYWlsIjoibWRrYWRlckBnbWFpbC5jb20iLCJuYW1lIjoiTWQgS2FkZXIiLCJpYXQiOjE3OTc1Mjg4MTMsImV4cCI6MTc5NzYxNTIxM30.l8h6vI_g2yJghFFIa4gRP2G71qgZ8-f__g71rAVAvRs\",\n        \"refreshToken\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZiMjQxNmRlZTZiYzkwOWUyMzdlYWE2OCIsImVtYWlsIjoibWRrYWRlckBnbWFpbC5jb20iLCJuYW1lIjoiTWQgS2FkZXIiLCJpYXQiOjE3OTc1Mjg4MTMsImV4cCI6MTc5ODEzMzYxM30.748l8b7ByJwapKWjQxrLyjx0KTnMvNHkRD9UMtYx2oc\",\n        \"user\": {\n            \"_id\": \"6b2416dee6bc909e237eaa68\",\n            \"name\": \"Md Kader\",\n            \"email\": \"mdkader@gmail.com\",\n            \"role\": \"USER\",\n            \"userStatus\": \"ACTIVE\",\n            \"isDeleted\": false,\n            \"createdAt\": \"2026-12-17T17:07:42.087Z\",\n            \"updatedAt\": \"2026-12-17T17:07:42.087Z\",\n            \"__v\": 0,\n            \"id\": \"6b2416dee6bc909e237eaa68\"\n        }\n    }\n}"
+						}
+					]
+				},
+				{
+					"name": "Refresh Token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+									"const json = pm.response.json();",
+									"if (json && json.data) {",
+									"  if (json.data.accessToken) { pm.collectionVariables.set('accessToken', json.data.accessToken); }",
+									"  if (json.data.refreshToken) { pm.collectionVariables.set('refreshToken', json.data.refreshToken); }",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/refresh-token",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"refresh-token"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Logout",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/auth/logout",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"logout"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Jobs",
+			"item": [
+				{
+					"name": "Create Job",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 201', function () { pm.response.to.have.status(201); });",
+									"const json = pm.response.json();",
+									"if (json && json.data) { pm.collectionVariables.set('jobId', json.data._id || json.data.id || ''); }"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"Frontend Developer\",\n  \"projectType\": \"Hourly\",\n  \"priceRange\": \"$20-$40/hr\",\n  \"description\": \"Build and maintain React pages for the portal.\",\n  \"tags\": [\"react\", \"typescript\"],\n  \"categories\": [\"Web Development\"],\n  \"workplace\": \"Remote\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/jobs",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"jobs"
+							]
+						}
+					},
+					"response": [
+						{
+							"name": "Create Job",
+							"originalRequest": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									},
+									{
+										"key": "Authorization",
+										"value": "Bearer {{accessToken}}"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"title\": \"Frontend Developer\",\n  \"projectType\": \"Hourly\",\n  \"priceRange\": \"$20-$40/hr\",\n  \"description\": \"Build and maintain React pages for the portal.\",\n  \"tags\": [\"react\", \"typescript\"],\n  \"categories\": [\"Web Development\"],\n  \"workplace\": \"Remote\"\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/jobs",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"jobs"
+									]
+								}
+							},
+							"status": "Created",
+							"code": 201,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "X-Powered-By",
+									"value": "Express"
+								},
+								{
+									"key": "Vary",
+									"value": "Origin"
+								},
+								{
+									"key": "Access-Control-Allow-Credentials",
+									"value": "true"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								},
+								{
+									"key": "Content-Length",
+									"value": "547"
+								},
+								{
+									"key": "ETag",
+									"value": "W/\"223-GfqLEKZ2YqD5TZnrvaLL/vmuBWw\""
+								},
+								{
+									"key": "Date",
+									"value": "Thu, 17 Dec 2026 17:35:02 GMT"
+								},
+								{
+									"key": "Connection",
+									"value": "keep-alive"
+								},
+								{
+									"key": "Keep-Alive",
+									"value": "timeout=5"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"success\": true,\n    \"message\": \"Job created successfully\",\n    \"meta\": null,\n    \"data\": {\n        \"title\": \"Frontend Developer\",\n        \"projectType\": \"Hourly\",\n        \"priceRange\": \"$20-$40/hr\",\n        \"description\": \"Build and maintain React pages for the portal.\",\n        \"tags\": [\n            \"react\",\n            \"typescript\"\n        ],\n        \"categories\": [\n            \"Web Development\"\n        ],\n        \"workplace\": \"Remote\",\n        \"createdBy\": {\n            \"_id\": \"6b2416dee6bc909e237eaa68\",\n            \"name\": \"Md Kader\",\n            \"id\": \"6b2416dee6bc909e237eaa68\"\n        },\n        \"_id\": \"6b241d46e6bc909e237eaa6f\",\n        \"createdAt\": \"2026-12-17T17:35:02.505Z\",\n        \"updatedAt\": \"2026-12-17T17:35:02.505Z\",\n        \"__v\": 0,\n        \"id\": \"6b241d46e6bc909e237eaa6f\"\n    }\n}"
+						}
+					]
+				},
+				{
+					"name": "Get My Jobs",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/jobs",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"jobs"
+							]
+						}
+					},
+					"response": [
+						{
+							"name": "Get My Jobs",
+							"originalRequest": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{accessToken}}"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/jobs",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"jobs"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "X-Powered-By",
+									"value": "Express"
+								},
+								{
+									"key": "Vary",
+									"value": "Origin"
+								},
+								{
+									"key": "Access-Control-Allow-Credentials",
+									"value": "true"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								},
+								{
+									"key": "Content-Length",
+									"value": "532"
+								},
+								{
+									"key": "ETag",
+									"value": "W/\"214-L3QzKJz9afQjIYtgN3B/JiUixBk\""
+								},
+								{
+									"key": "Date",
+									"value": "Thu, 17 Dec 2026 17:49:32 GMT"
+								},
+								{
+									"key": "Connection",
+									"value": "keep-alive"
+								},
+								{
+									"key": "Keep-Alive",
+									"value": "timeout=5"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"success\": true,\n    \"message\": \"Your jobs retrieved successfully\",\n    \"meta\": null,\n    \"data\": [\n        {\n            \"_id\": \"6b241d46e6bc909e237eaa6f\",\n            \"title\": \"Senior Frontend Developer\",\n            \"projectType\": \"Hourly\",\n            \"priceRange\": \"$20-$40/hr\",\n            \"description\": \"Build and maintain React pages for the portal.\",\n            \"tags\": [\n                \"react\",\n                \"typescript\"\n            ],\n            \"categories\": [\n                \"Web Development\"\n            ],\n            \"workplace\": \"Remote\",\n            \"createdBy\": {\n                \"_id\": \"6b2416dee6bc909e237eaa68\",\n                \"name\": \"Md Kader\"\n            },\n            \"createdAt\": \"2026-12-17T17:35:02.505Z\",\n            \"updatedAt\": \"2026-12-17T17:36:10.107Z\",\n            \"__v\": 0,\n            \"id\": \"6b241d46e6bc909e237eaa6f\"\n        }\n    ]\n}"
+						}
+					]
+				},
+				{
+					"name": "Get All Jobs",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/jobs/all?page=2&limit=6&sortBy=createdAt&sortOrder=desc&search=developer",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"jobs",
+								"all"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "2"
+								},
+								{
+									"key": "limit",
+									"value": "6"
+								},
+								{
+									"key": "sortBy",
+									"value": "createdAt"
+								},
+								{
+									"key": "sortOrder",
+									"value": "desc"
+								},
+								{
+									"key": "search",
+									"value": "developer"
+								}
+							]
+						}
+					},
+					"response": [
+						{
+							"name": "Get All Jobs",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/jobs/all?page=1&limit=6&sortBy=createdAt&sortOrder=desc&search=developer",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"jobs",
+										"all"
+									],
+									"query": [
+										{
+											"key": "page",
+											"value": "1"
+										},
+										{
+											"key": "limit",
+											"value": "6"
+										},
+										{
+											"key": "sortBy",
+											"value": "createdAt"
+										},
+										{
+											"key": "sortOrder",
+											"value": "desc"
+										},
+										{
+											"key": "search",
+											"value": "developer"
+										}
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "X-Powered-By",
+									"value": "Express"
+								},
+								{
+									"key": "Vary",
+									"value": "Origin"
+								},
+								{
+									"key": "Access-Control-Allow-Credentials",
+									"value": "true"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								},
+								{
+									"key": "Content-Length",
+									"value": "574"
+								},
+								{
+									"key": "ETag",
+									"value": "W/\"23e-OLZ9RiviQPiPbUJfeOXP2cAZ3l8\""
+								},
+								{
+									"key": "Date",
+									"value": "Thu, 17 Dec 2026 17:38:23 GMT"
+								},
+								{
+									"key": "Connection",
+									"value": "keep-alive"
+								},
+								{
+									"key": "Keep-Alive",
+									"value": "timeout=5"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"success\": true,\n    \"message\": \"All jobs retrieved successfully\",\n    \"meta\": null,\n    \"data\": {\n        \"jobs\": [\n            {\n                \"_id\": \"6b241d46e6bc909e237eaa6f\",\n                \"title\": \"Senior Frontend Developer\",\n                \"projectType\": \"Hourly\",\n                \"priceRange\": \"$20-$40/hr\",\n                \"description\": \"Build and maintain React pages for the portal.\",\n                \"tags\": [\n                    \"react\",\n                    \"typescript\"\n                ],\n                \"categories\": [\n                    \"Web Development\"\n                ],\n                \"workplace\": \"Remote\",\n                \"createdBy\": {\n                    \"_id\": \"6b2416dee6bc909e237eaa68\",\n                    \"name\": \"Md Kader\"\n                },\n                \"createdAt\": \"2026-12-17T17:35:02.505Z\",\n                \"updatedAt\": \"2026-12-17T17:36:10.107Z\",\n                \"__v\": 0,\n                \"id\": \"6b241d46e6bc909e237eaa6f\"\n            }\n        ],\n        \"total\": 1,\n        \"page\": 1,\n        \"totalPages\": 1\n    }\n}"
+						}
+					]
+				},
+				{
+					"name": "Update Job",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"Senior Frontend Developer\",\n  \"workplace\": \"Remote\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/jobs/{{jobId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"jobs",
+								"{{jobId}}"
+							]
+						}
+					},
+					"response": [
+						{
+							"name": "Update Job",
+							"originalRequest": {
+								"method": "PUT",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									},
+									{
+										"key": "Authorization",
+										"value": "Bearer {{accessToken}}"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"title\": \"Senior Frontend Developer\",\n  \"workplace\": \"Remote\"\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/jobs/{{jobId}}",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"jobs",
+										"{{jobId}}"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "X-Powered-By",
+									"value": "Express"
+								},
+								{
+									"key": "Vary",
+									"value": "Origin"
+								},
+								{
+									"key": "Access-Control-Allow-Credentials",
+									"value": "true"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								},
+								{
+									"key": "Content-Length",
+									"value": "554"
+								},
+								{
+									"key": "ETag",
+									"value": "W/\"22a-10E88uiOEyqBxWr1NgEP3raw2N0\""
+								},
+								{
+									"key": "Date",
+									"value": "Thu, 17 Dec 2026 17:36:10 GMT"
+								},
+								{
+									"key": "Connection",
+									"value": "keep-alive"
+								},
+								{
+									"key": "Keep-Alive",
+									"value": "timeout=5"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"success\": true,\n    \"message\": \"Job updated successfully\",\n    \"meta\": null,\n    \"data\": {\n        \"_id\": \"6b241d46e6bc909e237eaa6f\",\n        \"title\": \"Senior Frontend Developer\",\n        \"projectType\": \"Hourly\",\n        \"priceRange\": \"$20-$40/hr\",\n        \"description\": \"Build and maintain React pages for the portal.\",\n        \"tags\": [\n            \"react\",\n            \"typescript\"\n        ],\n        \"categories\": [\n            \"Web Development\"\n        ],\n        \"workplace\": \"Remote\",\n        \"createdBy\": {\n            \"_id\": \"6b2416dee6bc909e237eaa68\",\n            \"name\": \"Md Kader\",\n            \"id\": \"6b2416dee6bc909e237eaa68\"\n        },\n        \"createdAt\": \"2026-12-17T17:35:02.505Z\",\n        \"updatedAt\": \"2026-12-17T17:36:10.107Z\",\n        \"__v\": 0,\n        \"id\": \"6b241d46e6bc909e237eaa6f\"\n    }\n}"
+						}
+					]
+				},
+				{
+					"name": "Delete Job",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/jobs/{{jobId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"jobs",
+								"{{jobId}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:5001/api/v1"
+		},
+		{
+			"key": "accessToken",
+			"value": ""
+		},
+		{
+			"key": "refreshToken",
+			"value": ""
+		},
+		{
+			"key": "userId",
+			"value": ""
+		},
+		{
+			"key": "jobId",
+			"value": ""
+		}
+	]
+}

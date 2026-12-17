@@ -1,8 +1,15 @@
 import { z } from 'zod';
 
 const loginValidationSchema = z.object({
-  email: z.string(),
-  password: z.string().min(6),
+  email: z
+    .string({ required_error: 'Email is required' })
+    .trim()
+    .email('Please provide a valid email address')
+    .transform((value) => value.toLowerCase()),
+  password: z
+    .string({ required_error: 'Password is required' })
+    .min(1, 'Password is required')
+    .max(128, 'Password cannot exceed 128 characters'),
 });
 
 const changePasswordValidationSchema = z.object({

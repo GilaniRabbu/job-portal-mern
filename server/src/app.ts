@@ -1,32 +1,43 @@
-import express, { Application, Request, Response, NextFunction } from 'express';
+import express, { Application, Request, Response } from 'express';
 import httpStatus from 'http-status';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
-import bodyParser from 'body-parser';
+import morgan from 'morgan';
 import router from './app/routes';
 import GlobalErrorHandler from './app/middlewares/globalErrorHandler';
-import morgan from 'morgan';
+import config from './config';
 
 const app: Application = express();
 
+const allowedOrigins = Array.from(
+  new Set(
+    [
+      'https://job-portal-v2.vercel.app',
+      config.frontend_url,
+      config.env !== 'production' ? 'http://localhost:3000' : undefined,
+    ].filter((origin): origin is string => Boolean(origin))
+  )
+);
+
 export const corsOptions = {
-  origin: ['https://job-portal-v2.vercel.app', 'http://localhost:3000'],
+  origin: allowedOrigins,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'],
-  allowedHeaders: ['Content-Type', 'Authorization'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'Accept'],
   credentials: true, // Allow credentials (cookies, headers)
 };
 
-// Middleware setup
-app.use(express.json());
-app.use(morgan('dev')); // Remove in production
-app.use(cors(corsOptions)); // CORS setup
-app.use(cookieParser());
-app.use(bodyParser.json());
-app.use(bodyParser.urlencoded({ extended: true }));
-app.use(express.static('public'));
+app.set('trust proxy', 1);
 
-// Handle OPTIONS request for CORS pre-flight
-app.options('*', cors(corsOptions));
+// Middleware setup
+app.use(express.json({ limit: '1mb' }));
+app.use(express.urlencoded({ extended: true, limit: '1mb' }));
+app.use(cors(corsOptions));
+app.use(cookieParser());
+app.use(express.static('public', { dotfiles: 'ignore' }));
+
+if (config.env !== 'production') {
+  app.use(morgan('dev'));
+}
 
 // Root route
 app.get('/', (req: Request, res: Response) => {
@@ -38,11 +49,8 @@ app.get('/', (req: Request, res: Response) => {
 // API routes
 app.use('/api/v1', router);
 
-// Global error handler (handles all errors including Multer, JWT, Zod, etc.)
-app.use(GlobalErrorHandler);
-
 // 404 handler
-app.use((req: Request, res: Response, next: NextFunction) => {
+app.use((req: Request, res: Response) => {
   res.status(httpStatus.NOT_FOUND).json({
     success: false,
     message: 'API NOT FOUND!',
@@ -52,5 +60,8 @@ app.use((req: Request, res: Response, next: NextFunction) => {
     },
   });
 });
+
+// Global error handler (handles all errors including Multer, JWT, Zod, etc.)
+app.use(GlobalErrorHandler);
 
 export default app;
