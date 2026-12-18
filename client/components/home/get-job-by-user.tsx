@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { Edit, Loader2, Save, Trash2, X } from "lucide-react";
 import {
@@ -78,12 +78,12 @@ export default function GetJobByUser() {
     register,
     handleSubmit,
     reset,
-    watch,
+    control,
     setValue,
     formState: { errors },
   } = useForm<EditFormData>();
 
-  const projectType = watch("projectType");
+  const projectType = useWatch({ control, name: "projectType" });
 
   useEffect(() => {
     if (isError) {

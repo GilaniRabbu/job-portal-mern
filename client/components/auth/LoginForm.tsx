@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -16,27 +16,32 @@ import ContainerWrapper from "../common/ContainerWrapper";
 
 const REMEMBERED_EMAIL_KEY = "jobfinder:remembered-email";
 
+const readRememberedEmail = (): string => {
+  try {
+    if (typeof window === "undefined") {
+      return "";
+    }
+    return window.localStorage.getItem(REMEMBERED_EMAIL_KEY) ?? "";
+  } catch {
+    // Storage can be blocked.
+    return "";
+  }
+};
+
 const inputClassName =
   "h-12 rounded-full border-white/15 bg-white/5 pl-12 pr-12 text-white placeholder:text-white/40 focus-visible:border-[#05AF2B] focus-visible:ring-[#05AF2B]/40";
 
 export default function LoginForm() {
   const router = useRouter();
   const [loginUser, { isLoading }] = useLoginUserMutation();
-  const [formData, setFormData] = useState({ email: "", password: "" });
+  const [formData, setFormData] = useState(() => ({
+    email: readRememberedEmail(),
+    password: "",
+  }));
   const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(false);
-
-  useEffect(() => {
-    try {
-      const savedEmail = window.localStorage.getItem(REMEMBERED_EMAIL_KEY);
-      if (savedEmail) {
-        setFormData((previous) => ({ ...previous, email: savedEmail }));
-        setRememberMe(true);
-      }
-    } catch {
-      // Storage can be blocked.
-    }
-  }, []);
+  const [rememberMe, setRememberMe] = useState(
+    () => readRememberedEmail() !== ""
+  );
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;

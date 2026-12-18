@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useSelector } from "react-redux";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { Loader2, Plus } from "lucide-react";
 import {
@@ -69,12 +69,12 @@ const CreateJobForm = () => {
     register,
     handleSubmit,
     reset,
-    watch,
+    control,
     setValue,
     formState: { errors },
   } = useForm<JobFormFields>({ defaultValues: EMPTY_FORM });
 
-  const projectType = watch("projectType");
+  const projectType = useWatch({ control, name: "projectType" });
 
   const handleOpenChange = (nextOpen: boolean) => {
     if (!nextOpen) {
