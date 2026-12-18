@@ -1,4 +1,5 @@
 import { ReactNode } from "react";
+import { cn } from "@/lib/utils";
 
 interface ContainerWrapperProps {
   children: ReactNode;
@@ -7,7 +8,7 @@ interface ContainerWrapperProps {
 
 const ContainerWrapper = ({ children, className }: ContainerWrapperProps) => {
   return (
-    <div className={`${className} px-5 container mx-auto`}>{children}</div>
+    <div className={cn("container mx-auto px-5", className)}>{children}</div>
   );
 };
 

@@ -1,8 +1,17 @@
-/* eslint-disable */
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Loader2,
+  RotateCcw,
+  Search,
+  X,
+} from "lucide-react";
 import { useGetAllJobsQuery } from "@/redux/api/jobsApi";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -13,8 +22,6 @@ import {
 } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import ContainerWrapper from "@/components/common/ContainerWrapper";
-import { toast } from "sonner";
-import { Loader2, Search, X, RotateCcw } from "lucide-react";
 
 export default function GetAllJobs() {
   const [page, setPage] = useState(1);
@@ -25,35 +32,46 @@ export default function GetAllJobs() {
 
   const limit = 6;
 
-  // Debounce search
+  // Wait for the user to stop typing before the search request runs.
   useEffect(() => {
     const timer = setTimeout(() => {
-      setDebouncedQuery(searchQuery);
-      setPage(1); // ← CRITICAL: reset page on search
+      setDebouncedQuery(searchQuery.trim());
+      setPage(1);
     }, 300);
+
     return () => clearTimeout(timer);
   }, [searchQuery]);
 
-  const { data, isLoading, isFetching, isError, error } = useGetAllJobsQuery({
-    page,
-    limit,
-    sortBy,
-    sortOrder,
-    search: debouncedQuery || undefined,
-  });
+  const { data, isLoading, isFetching, isError, error, refetch } =
+    useGetAllJobsQuery({
+      page,
+      limit,
+      sortBy,
+      sortOrder,
+      search: debouncedQuery || undefined,
+    });
 
   const { jobs = [], total = 0, totalPages = 0 } = data || {};
 
-  // Error toast
-  useMemo(() => {
+  useEffect(() => {
     if (isError) {
       toast.error("Failed to load jobs. Please try again.");
-      console.error("Jobs API error:", error);
     }
   }, [isError, error]);
 
-  const isPrevDisabled = page === 1 || isFetching;
-  const isNextDisabled = page === totalPages || isFetching;
+  const isPrevDisabled = page <= 1 || isFetching;
+  const isNextDisabled = page >= totalPages || totalPages === 0 || isFetching;
+  const isRefreshing = isFetching && !isLoading;
+
+  const handleSortByChange = (value: string) => {
+    setSortBy(value);
+    setPage(1);
+  };
+
+  const handleSortOrderChange = (value: string) => {
+    setSortOrder(value === "asc" ? "asc" : "desc");
+    setPage(1);
+  };
 
   const clearSearch = () => {
     setSearchQuery("");
@@ -61,7 +79,6 @@ export default function GetAllJobs() {
     setPage(1);
   };
 
-  // RESET ALL FILTERS
   const resetFilters = () => {
     setSearchQuery("");
     setDebouncedQuery("");
@@ -71,53 +88,72 @@ export default function GetAllJobs() {
   };
 
   const hasFilters =
-    searchQuery || sortBy !== "createdAt" || sortOrder !== "desc";
+    searchQuery.trim().length > 0 ||
+    sortBy !== "createdAt" ||
+    sortOrder !== "desc";
 
   return (
-    <section className="py-10 lg:py-24">
-      <ContainerWrapper className="flex flex-col items-center">
-        <div className="max-w-7xl w-full p-8 lg:p-12 text-black">
-          <h1 className="text-2xl font-bold mb-6 text-center">All Jobs</h1>
+    <section className="py-10 lg:py-16">
+      <ContainerWrapper>
+        <div className="mx-auto w-full max-w-6xl rounded-2xl bg-[#071400] p-6 text-white shadow-xl sm:p-8 lg:p-12">
+          <div className="mb-8 text-center">
+            <h1 className="text-2xl font-bold text-white sm:text-3xl">
+              All Jobs
+            </h1>
+            <p className="mt-2 text-sm text-white/60">
+              {total > 0
+                ? `${total} open ${total === 1 ? "role" : "roles"} available`
+                : "Find your next opportunity"}
+            </p>
+          </div>
 
-          {/* Search + Sorting + Reset */}
-          <div className="space-y-6 mb-8">
-            {/* Search Bar */}
-            <div className="relative max-w-md mx-auto">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-white/50 w-5 h-5" />
+          <div className="mb-8 space-y-4">
+            <div className="relative mx-auto max-w-xl">
+              <label htmlFor="job-search" className="sr-only">
+                Search jobs
+              </label>
+              <Search
+                className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-white/40"
+                aria-hidden="true"
+              />
               <Input
+                id="job-search"
                 type="text"
                 placeholder="Search jobs by title or description..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10 pr-10 bg-black/20 border-white/10 text-white placeholder:text-white/40 focus:ring-[#05AF2B] focus:border-[#05AF2B]"
+                className="h-11 rounded-full border-white/10 bg-white/5 pl-11 pr-11 text-white placeholder:text-white/40 focus-visible:border-[#05AF2B] focus-visible:ring-[#05AF2B]/40"
               />
               {searchQuery && (
                 <button
+                  type="button"
                   onClick={clearSearch}
-                  className="absolute right-3 top-1/2 transform -translate-y-1/2 text-white/50 hover:text-white"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 rounded-full p-1 text-white/50 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#05AF2B]"
                   aria-label="Clear search"
                 >
-                  <X className="w-5 h-5" />
+                  <X className="h-5 w-5" aria-hidden="true" />
                 </button>
               )}
             </div>
 
-            {/* Sorting + Reset Button */}
-            <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-              <div className="flex flex-wrap gap-4 justify-center">
+            <div className="flex flex-col items-center justify-center gap-4 sm:flex-row sm:flex-wrap">
+              <div className="flex flex-wrap items-center justify-center gap-4">
                 <div className="flex items-center gap-2">
-                  <label className="text-sm text-white/70 whitespace-nowrap">
-                    Sort By:
-                  </label>
+                  <span className="whitespace-nowrap text-sm text-white/70">
+                    Sort by
+                  </span>
                   <Select
                     value={sortBy}
-                    onValueChange={setSortBy}
+                    onValueChange={handleSortByChange}
                     disabled={isFetching}
                   >
-                    <SelectTrigger className="w-[180px] bg-[#071400] border-white/10 text-white focus:ring-[#05AF2B]">
+                    <SelectTrigger
+                      aria-label="Sort jobs by"
+                      className="w-[160px] rounded-full border-white/10 bg-white/5 text-white focus-visible:ring-[#05AF2B]/40"
+                    >
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent className="bg-[#071400] text-white border-white/10">
+                    <SelectContent className="border-white/10 bg-[#071400] text-white">
                       <SelectItem value="createdAt">Created At</SelectItem>
                       <SelectItem value="title">Title</SelectItem>
                       <SelectItem value="priceRange">Price Range</SelectItem>
@@ -126,18 +162,21 @@ export default function GetAllJobs() {
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <label className="text-sm text-white/70 whitespace-nowrap">
-                    Order:
-                  </label>
+                  <span className="whitespace-nowrap text-sm text-white/70">
+                    Order
+                  </span>
                   <Select
                     value={sortOrder}
-                    onValueChange={(v) => setSortOrder(v as "asc" | "desc")}
+                    onValueChange={handleSortOrderChange}
                     disabled={isFetching}
                   >
-                    <SelectTrigger className="w-[120px] bg-[#071400] border-white/10 text-white focus:ring-[#05AF2B]">
+                    <SelectTrigger
+                      aria-label="Sort order"
+                      className="w-[140px] rounded-full border-white/10 bg-white/5 text-white focus-visible:ring-[#05AF2B]/40"
+                    >
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent className="bg-[#071400] text-white border-white/10">
+                    <SelectContent className="border-white/10 bg-[#071400] text-white">
                       <SelectItem value="desc">Descending</SelectItem>
                       <SelectItem value="asc">Ascending</SelectItem>
                     </SelectContent>
@@ -145,117 +184,193 @@ export default function GetAllJobs() {
                 </div>
               </div>
 
-              {/* RESET BUTTON */}
               {hasFilters && (
                 <Button
+                  type="button"
                   onClick={resetFilters}
                   variant="outline"
-                  className="border-white/20 text-white hover:bg-white/10 hover:border-white/40 flex items-center gap-2"
+                  className="rounded-full border-white/20 bg-transparent text-white hover:border-white/40 hover:bg-white/10 hover:text-white"
                   disabled={isFetching}
                 >
-                  <RotateCcw className="w-4 h-4" />
+                  <RotateCcw aria-hidden="true" />
                   Reset
                 </Button>
               )}
             </div>
           </div>
 
-          {/* Loading */}
-          {isLoading || isFetching ? (
-            <div className="flex justify-center items-center h-64">
-              <Loader2 className="w-10 h-10 animate-spin text-[#05AF2B]" />
+          {isLoading ? (
+            <div
+              className="flex h-64 items-center justify-center"
+              role="status"
+              aria-live="polite"
+            >
+              <Loader2
+                className="h-10 w-10 animate-spin text-[#05AF2B]"
+                aria-hidden="true"
+              />
+              <span className="sr-only">Loading jobs</span>
+            </div>
+          ) : isError && jobs.length === 0 ? (
+            <div className="flex flex-col items-center gap-4 py-16 text-center">
+              <p className="text-lg text-white/80">
+                We could not load the jobs right now.
+              </p>
+              <Button
+                type="button"
+                onClick={() => refetch()}
+                className="rounded-full bg-[#05AF2B] text-white hover:bg-[#049a25]"
+              >
+                Try again
+              </Button>
             </div>
           ) : jobs.length > 0 ? (
             <>
-              <div className="space-y-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
                 {jobs.map((job) => (
-                  <div
+                  <article
                     key={job._id}
-                    className="p-6 bg-black/20 w-full max-w-md mx-auto rounded-2xl shadow-lg border border-white/10 hover:bg-black/30 transition-all duration-200"
+                    className="flex flex-col rounded-2xl border border-white/10 bg-white/5 p-6 transition-colors hover:border-white/20 hover:bg-white/[0.07]"
                   >
-                    <p className="text-sm text-muted-foreground mb-4">
+                    <h2 className="mb-2 line-clamp-2 text-lg font-semibold leading-snug text-white">
+                      {job.title}
+                    </h2>
+                    <p className="mb-3 text-sm text-white/50">
                       {new Date(job.createdAt).toLocaleDateString("en-US", {
                         year: "numeric",
                         month: "short",
                         day: "numeric",
                       })}
                     </p>
-                    <h3 className="text-2xl font-bold text-foreground mb-4">
-                      {job.title}
-                    </h3>
-                    <div className="flex items-center justify-between bg-muted p-4 rounded-lg mb-6">
-                      <p className="text-lg font-bold text-foreground">
-                        Price:{" "}
-                        <span className="text-white/90">{job.priceRange}</span>
-                      </p>
-                    </div>
-                    <p className="text-base text-muted-foreground leading-relaxed mb-6">
+                    <p className="mb-5 line-clamp-4 text-sm leading-relaxed text-white/70">
                       {job.description}
                     </p>
-                    <p className="sm:col-span-2">
-                      Workplace:{" "}
-                      <span className="text-white/90">{job.workplace}</span>
-                    </p>
-                    <p>
-                      Type:{" "}
-                      <span className="text-white/90">{job.projectType}</span>
-                    </p>
+
+                    <div className="mb-4 flex flex-wrap gap-2">
+                      {job.projectType && (
+                        <Badge
+                          variant="secondary"
+                          className="border border-blue-400/20 bg-blue-500/15 text-blue-100"
+                        >
+                          {job.projectType}
+                        </Badge>
+                      )}
+                      {job.workplace && (
+                        <Badge
+                          variant="secondary"
+                          className="border border-purple-400/20 bg-purple-500/15 text-purple-100"
+                        >
+                          {job.workplace}
+                        </Badge>
+                      )}
+                    </div>
+
                     {job.tags?.length > 0 && (
-                      <p className="sm:col-span-2">
-                        Tags:{" "}
-                        <span className="text-white/90">
-                          {job.tags.join(", ")}
-                        </span>
-                      </p>
+                      <div className="mb-5 flex flex-wrap gap-1.5">
+                        {job.tags.slice(0, 4).map((tag) => (
+                          <span
+                            key={tag}
+                            className="rounded-full border border-white/10 px-2.5 py-0.5 text-xs text-white/60"
+                          >
+                            {tag}
+                          </span>
+                        ))}
+                        {job.tags.length > 4 && (
+                          <span className="px-1 text-xs text-white/50">
+                            +{job.tags.length - 4}
+                          </span>
+                        )}
+                      </div>
                     )}
-                    <p>
-                      Posted by:{" "}
-                      <span className="text-white/90">
-                        {job.createdBy?.name || "Unknown"}
-                      </span>
-                    </p>
-                    <button>Apply Now</button>
-                  </div>
+
+                    <div className="mt-auto flex items-end justify-between gap-3 border-t border-white/10 pt-4">
+                      <div className="min-w-0">
+                        <p className="text-xs uppercase tracking-wide text-white/40">
+                          Price range
+                        </p>
+                        <p className="truncate text-sm font-semibold text-[#05AF2B]">
+                          {job.priceRange}
+                        </p>
+                      </div>
+                      <div className="min-w-0 text-right">
+                        <p className="text-xs uppercase tracking-wide text-white/40">
+                          Posted by
+                        </p>
+                        <p className="truncate text-sm text-white/80">
+                          {job.createdBy?.name || "Unknown"}
+                        </p>
+                      </div>
+                    </div>
+                  </article>
                 ))}
               </div>
 
-              {/* Pagination */}
-              <div className="flex flex-col sm:flex-row justify-between items-center mt-8 gap-4">
+              <div className="mt-8 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 sm:flex-row">
                 <Button
-                  onClick={() => setPage((p) => p - 1)}
+                  type="button"
+                  onClick={() => setPage((current) => Math.max(1, current - 1))}
                   disabled={isPrevDisabled}
-                  className="bg-[#05AF2B] hover:bg-green-600 text-white disabled:opacity-50"
+                  variant="outline"
+                  className="w-full rounded-full border-white/20 bg-transparent text-white hover:border-white/40 hover:bg-white/10 hover:text-white disabled:opacity-40 sm:w-auto"
                 >
+                  <ChevronLeft aria-hidden="true" />
                   Previous
                 </Button>
 
-                <p className="text-sm text-white/70 text-center">
-                  Page <strong>{page}</strong> of <strong>{totalPages}</strong>{" "}
-                  ({total} jobs)
-                  {debouncedQuery && ` • Searching: "${debouncedQuery}"`}
+                <p className="order-first text-center text-sm text-white/70 sm:order-none">
+                  Page{" "}
+                  <span className="font-semibold text-white">{page}</span> of{" "}
+                  <span className="font-semibold text-white">
+                    {Math.max(totalPages, 1)}
+                  </span>
+                  <span className="hidden sm:inline">
+                    {" "}
+                    · {total} {total === 1 ? "job" : "jobs"}
+                  </span>
+                  {isRefreshing && (
+                    <span className="ml-2 inline-flex items-center gap-1 text-[#05AF2B]">
+                      <Loader2
+                        className="h-3.5 w-3.5 animate-spin"
+                        aria-hidden="true"
+                      />
+                      Updating
+                    </span>
+                  )}
                 </p>
 
                 <Button
-                  onClick={() => setPage((p) => p + 1)}
+                  type="button"
+                  onClick={() => setPage((current) => current + 1)}
                   disabled={isNextDisabled}
-                  className="bg-[#05AF2B] hover:bg-green-600 text-white disabled:opacity-50"
+                  className="w-full rounded-full bg-[#05AF2B] text-white hover:bg-[#049a25] disabled:opacity-40 sm:w-auto"
                 >
                   Next
+                  <ChevronRight aria-hidden="true" />
                 </Button>
               </div>
             </>
           ) : (
-            <div className="text-center py-16">
-              <p className="text-white/70 text-lg">
+            <div className="flex flex-col items-center gap-2 py-16 text-center">
+              <p className="text-lg text-white/80">
                 {debouncedQuery
                   ? `No jobs found for "${debouncedQuery}"`
                   : "No jobs available at the moment."}
               </p>
-              <p className="text-white/50 text-sm mt-2">
+              <p className="text-sm text-white/50">
                 {debouncedQuery
                   ? "Try a different search term."
-                  : "Check back later."}
+                  : "Check back later for new openings."}
               </p>
+              {hasFilters && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={resetFilters}
+                  className="mt-4 rounded-full border-white/20 bg-transparent text-white hover:border-white/40 hover:bg-white/10 hover:text-white"
+                >
+                  Clear filters
+                </Button>
+              )}
             </div>
           )}
         </div>

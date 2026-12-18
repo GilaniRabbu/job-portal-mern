@@ -1,159 +1,220 @@
-/* eslint-disable */
 "use client";
 
-import React, { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Menu, X, User, Briefcase, LogOut, PlusCircle } from "lucide-react";
-import Logo from "./Logo";
+import { useSelector } from "react-redux";
+import {
+  Briefcase,
+  LayoutGrid,
+  LogOut,
+  Menu,
+  User as UserIcon,
+  X,
+} from "lucide-react";
 import ContainerWrapper from "../common/ContainerWrapper";
-import { useSelector, useDispatch } from "react-redux";
-import { RootState } from "@/redux/store";
-import { removeCredentials } from "@/redux/slice/authSlice";
-import { useRouter } from "next/navigation";
-import { toast } from "sonner";
-import Cookies from "js-cookie";
+import Logo from "./Logo";
+import { cn } from "@/lib/utils";
+import useLogout from "@/hooks/useLogout";
+import type { RootState } from "@/redux/store";
+
+const linkClassName =
+  "flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#05AF2B]";
 
 const MobileHeader = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const { user, accessToken } = useSelector((state: RootState) => state.auth);
-  const dispatch = useDispatch();
-  const router = useRouter();
+  const { user } = useSelector((state: RootState) => state.auth);
+  const { logout, isLoggingOut } = useLogout();
+  const panelRef = useRef<HTMLElement | null>(null);
+  const menuButtonRef = useRef<HTMLButtonElement | null>(null);
 
-  const isLoggedIn = !!accessToken && !!user;
+  const isLoggedIn = Boolean(user);
 
-  const handleLogout = () => {
-    dispatch(removeCredentials());
-    localStorage.removeItem("accessToken");
-    Cookies.remove("accessToken");
-    toast.success("Logged out");
+  const closeMenu = useCallback(() => {
     setIsOpen(false);
-    router.push("/login");
+    menuButtonRef.current?.focus();
+  }, []);
+
+  // Close on Escape, lock page scroll and keep focus inside the drawer.
+  useEffect(() => {
+    if (!isOpen) {
+      return;
+    }
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        closeMenu();
+        return;
+      }
+
+      if (event.key !== "Tab") {
+        return;
+      }
+
+      const panel = panelRef.current;
+      if (!panel) {
+        return;
+      }
+
+      const focusable = panel.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled])'
+      );
+      if (focusable.length === 0) {
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.addEventListener("keydown", handleKeyDown);
+
+    const closeButton = panelRef.current?.querySelector<HTMLElement>(
+      "[data-drawer-close]"
+    );
+    closeButton?.focus();
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isOpen, closeMenu]);
+
+  const handleLogout = async () => {
+    setIsOpen(false);
+    await logout();
   };
 
   return (
-    <div className="bg-[#071400]">
-      <ContainerWrapper className="py-5 block lg:hidden relative z-50">
+    <header className="bg-[#071400] lg:hidden">
+      <ContainerWrapper className="py-4">
         <div className="flex items-center justify-between">
           <Logo />
           <button
+            ref={menuButtonRef}
+            type="button"
             onClick={() => setIsOpen(true)}
-            className="cursor-pointer text-white"
+            className="rounded-md p-2 text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#05AF2B]"
             aria-label="Open menu"
+            aria-expanded={isOpen}
+            aria-controls="mobile-navigation"
           >
-            <Menu size={24} />
+            <Menu size={24} aria-hidden="true" />
+          </button>
+        </div>
+      </ContainerWrapper>
+
+      <div
+        className={cn(
+          "fixed inset-0 z-40 bg-black/60 transition-opacity duration-300",
+          isOpen ? "opacity-100" : "pointer-events-none opacity-0"
+        )}
+        onClick={closeMenu}
+        aria-hidden="true"
+      />
+
+      <aside
+        id="mobile-navigation"
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Site navigation"
+        aria-hidden={!isOpen}
+        inert={!isOpen}
+        className={cn(
+          "fixed right-0 top-0 z-50 flex h-full w-72 max-w-[85vw] flex-col bg-[#071400] shadow-2xl transition-transform duration-300",
+          isOpen ? "translate-x-0" : "translate-x-full"
+        )}
+      >
+        <div className="flex items-center justify-between border-b border-[#05AF2B] p-4">
+          <Logo />
+          <button
+            type="button"
+            data-drawer-close
+            onClick={closeMenu}
+            className="rounded-md p-2 text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#05AF2B]"
+            aria-label="Close menu"
+          >
+            <X size={24} aria-hidden="true" />
           </button>
         </div>
 
-        {/* Overlay */}
-        {isOpen && (
-          <div
-            className="fixed inset-0 bg-black/50 z-40"
-            onClick={() => setIsOpen(false)}
-          />
-        )}
-
-        {/* Sidebar */}
-        <div
-          className={`fixed top-0 right-0 h-full w-64 bg-[#071400] shadow-lg z-50 transform transition-transform duration-300 ${
-            isOpen ? "translate-x-0" : "translate-x-full"
-          }`}
+        <nav
+          aria-label="Mobile navigation"
+          className="flex flex-1 flex-col gap-1 overflow-y-auto p-4"
         >
-          <div className="flex items-center justify-between p-4 border-[#05AF2B] border-b">
-            <Logo />
-            <button
-              onClick={() => setIsOpen(false)}
-              className="cursor-pointer text-white"
-              aria-label="Close menu"
-            >
-              <X size={24} />
-            </button>
-          </div>
+          {isLoggedIn && user ? (
+            <>
+              <div className="mb-2 border-b border-white/10 px-4 pb-3">
+                <p className="text-sm text-white/60">Hello,</p>
+                <p className="truncate font-medium text-white">{user.name}</p>
+              </div>
 
-          <div className="p-4">
-            <div className="flex flex-col space-y-2">
-              {/* LOGGED IN */}
-              {isLoggedIn ? (
-                <>
-                  {/* User Greeting */}
-                  <div className="px-4 py-3 border-b border-white/10">
-                    <p className="text-white/70 text-sm">Hello,</p>
-                    <p className="text-white font-medium truncate">
-                      {user.name}
-                    </p>
-                  </div>
-
-                  {/* My Jobs */}
-                  <Link
-                    href="/dashboard"
-                    onClick={() => setIsOpen(false)}
-                    className="flex items-center gap-3 px-4 py-2 text-white hover:bg-white/10 rounded-md transition"
-                  >
-                    <Briefcase size={18} />
-                    My Jobs
-                  </Link>
-
-                  {/* Create Job */}
-                  <Link
-                    href="/dashboard"
-                    onClick={() => setIsOpen(false)}
-                    className="flex items-center gap-3 px-4 py-2 text-white hover:bg-white/10 rounded-md transition"
-                  >
-                    <PlusCircle size={18} />
-                    Create Job
-                  </Link>
-
-                  {/* Profile */}
-                  <Link
-                    href="/user-detail"
-                    onClick={() => setIsOpen(false)}
-                    className="flex items-center gap-3 px-4 py-2 text-white hover:bg-white/10 rounded-md transition"
-                  >
-                    <User size={18} />
-                    Profile
-                  </Link>
-
-                  {/* Logout */}
-                  <button
-                    onClick={handleLogout}
-                    className="flex items-center gap-3 w-full px-4 py-2 text-red-400 hover:bg-red-600/20 rounded-md transition text-left"
-                  >
-                    <LogOut size={18} />
-                    Logout
-                  </button>
-                </>
-              ) : (
-                <>
-                  {/* NOT LOGGED IN */}
-                  <Link
-                    href="/seller/register"
-                    onClick={() => setIsOpen(false)}
-                    className="px-4 py-2 text-[#05AF2B] font-medium"
-                  >
-                    BECOME A SELLER
-                  </Link>
-
-                  <Link
-                    href="/login"
-                    onClick={() => setIsOpen(false)}
-                    className="px-4 py-2 text-white hover:bg-white/10 rounded-md transition"
-                  >
-                    LOGIN
-                  </Link>
-
-                  <Link
-                    href="/signup"
-                    onClick={() => setIsOpen(false)}
-                    className="px-4 py-2 rounded-full text-white bg-[#05AF2B] hover:bg-green-600 text-center font-medium transition"
-                  >
-                    Registration
-                  </Link>
-                </>
-              )}
-            </div>
-          </div>
-        </div>
-      </ContainerWrapper>
-    </div>
+              <Link href="/" onClick={closeMenu} className={linkClassName}>
+                <LayoutGrid size={18} aria-hidden="true" />
+                Browse Jobs
+              </Link>
+              <Link
+                href="/dashboard"
+                onClick={closeMenu}
+                className={linkClassName}
+              >
+                <Briefcase size={18} aria-hidden="true" />
+                Dashboard
+              </Link>
+              <Link
+                href="/user-detail"
+                onClick={closeMenu}
+                className={linkClassName}
+              >
+                <UserIcon size={18} aria-hidden="true" />
+                Profile
+              </Link>
+              <button
+                type="button"
+                onClick={() => {
+                  void handleLogout();
+                }}
+                disabled={isLoggingOut}
+                className="mt-2 flex w-full items-center gap-3 rounded-lg px-4 py-3 text-left text-sm font-medium text-red-400 transition-colors hover:bg-red-600/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400 disabled:opacity-60"
+              >
+                <LogOut size={18} aria-hidden="true" />
+                {isLoggingOut ? "Logging out..." : "Log out"}
+              </button>
+            </>
+          ) : (
+            <>
+              <Link href="/" onClick={closeMenu} className={linkClassName}>
+                <LayoutGrid size={18} aria-hidden="true" />
+                Browse Jobs
+              </Link>
+              <Link href="/login" onClick={closeMenu} className={linkClassName}>
+                Log in
+              </Link>
+              <Link href="/signup" onClick={closeMenu} className={linkClassName}>
+                Become a Seller
+              </Link>
+              <Link
+                href="/signup"
+                onClick={closeMenu}
+                className="mt-3 rounded-full bg-[#05AF2B] px-4 py-3 text-center text-sm font-semibold text-white transition-colors hover:bg-[#049a25] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#05AF2B]"
+              >
+                Sign up
+              </Link>
+            </>
+          )}
+        </nav>
+      </aside>
+    </header>
   );
 };
 

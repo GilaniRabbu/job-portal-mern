@@ -1,24 +1,36 @@
-/* eslint-disable */
-
 import { baseApi } from "./baseApi";
+import type { ApiResponse } from "./types";
+
+export interface JobCreator {
+  _id?: string;
+  id?: string;
+  name?: string;
+}
 
 export interface Job {
   _id: string;
-  id: string;
+  id?: string;
   title: string;
   projectType: string;
   priceRange: string;
   description: string;
   tags: string[];
+  categories: string[];
   workplace: string;
-  createdBy: {
-    _id: string;
-    name: string;
-    id: string;
-  };
+  createdBy?: JobCreator | null;
   createdAt: string;
   updatedAt: string;
-  __v: number;
+  __v?: number;
+}
+
+export interface JobPayload {
+  title: string;
+  projectType: string;
+  priceRange: string;
+  description: string;
+  workplace: string;
+  tags: string[];
+  categories: string[];
 }
 
 export interface GetAllJobsResponse {
@@ -28,9 +40,17 @@ export interface GetAllJobsResponse {
   totalPages: number;
 }
 
+export interface GetJobsParams {
+  page?: number;
+  limit?: number;
+  sortBy?: string;
+  sortOrder?: "asc" | "desc";
+  search?: string;
+}
+
 export const jobsApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
-    createJob: build.mutation<any, any>({
+    createJob: build.mutation<ApiResponse<Job>, JobPayload>({
       query: (data) => ({
         url: "/jobs",
         method: "POST",
@@ -39,16 +59,7 @@ export const jobsApi = baseApi.injectEndpoints({
       invalidatesTags: ["Jobs"],
     }),
 
-    getAllJobs: build.query<
-      GetAllJobsResponse,
-      {
-        page?: number;
-        limit?: number;
-        sortBy?: string;
-        sortOrder?: "asc" | "desc";
-        search?: string;
-      }
-    >({
+    getAllJobs: build.query<GetAllJobsResponse, GetJobsParams>({
       query: ({
         page = 1,
         limit = 6,
@@ -66,8 +77,10 @@ export const jobsApi = baseApi.injectEndpoints({
           ...(search && { search }),
         },
       }),
-      transformResponse: (response: { data?: Partial<GetAllJobsResponse> }) => {
-        const data = response.data || {};
+      transformResponse: (
+        response: ApiResponse<Partial<GetAllJobsResponse>>
+      ): GetAllJobsResponse => {
+        const data = response?.data ?? {};
         return {
           jobs: Array.isArray(data.jobs) ? data.jobs : [],
           total: Number(data.total) || 0,
@@ -80,11 +93,15 @@ export const jobsApi = baseApi.injectEndpoints({
 
     getMyJobs: build.query<Job[], void>({
       query: () => "/jobs",
-      transformResponse: (response: { data?: Job[] }) => response.data || [],
+      transformResponse: (response: ApiResponse<Job[]>): Job[] =>
+        Array.isArray(response?.data) ? response.data : [],
       providesTags: ["Jobs"],
     }),
 
-    updateJob: build.mutation<any, { id: string } & any>({
+    updateJob: build.mutation<
+      ApiResponse<Job>,
+      { id: string } & Partial<JobPayload>
+    >({
       query: ({ id, ...data }) => ({
         url: `/jobs/${id}`,
         method: "PUT",
@@ -93,7 +110,7 @@ export const jobsApi = baseApi.injectEndpoints({
       invalidatesTags: ["Jobs"],
     }),
 
-    deleteJob: build.mutation<any, string>({
+    deleteJob: build.mutation<ApiResponse<null>, string>({
       query: (id) => ({
         url: `/jobs/${id}`,
         method: "DELETE",

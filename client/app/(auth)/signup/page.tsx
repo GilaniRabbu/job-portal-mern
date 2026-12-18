@@ -1,11 +1,12 @@
+import type { Metadata } from "next";
 import SignUpForm from "@/components/auth/SignUpForm";
 
-const page = () => {
-  return (
-    <div>
-      <SignUpForm />
-    </div>
-  );
+export const metadata: Metadata = {
+  title: "Sign Up",
 };
 
-export default page;
+const SignUpPage = () => {
+  return <SignUpForm />;
+};
+
+export default SignUpPage;

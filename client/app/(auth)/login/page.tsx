@@ -1,11 +1,12 @@
+import type { Metadata } from "next";
 import LoginForm from "@/components/auth/LoginForm";
 
-const page = () => {
-  return (
-    <div>
-      <LoginForm />
-    </div>
-  );
+export const metadata: Metadata = {
+  title: "Log In",
 };
 
-export default page;
+const LoginPage = () => {
+  return <LoginForm />;
+};
+
+export default LoginPage;

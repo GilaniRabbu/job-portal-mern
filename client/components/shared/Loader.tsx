@@ -1,12 +1,17 @@
 const Loader = () => {
   return (
-    <div className="flex flex-col justify-center items-center h-screen bg-white space-y-6">
-      <div className="loading-wave">
+    <div
+      className="flex flex-col items-center justify-center space-y-6 bg-white"
+      role="status"
+      aria-live="polite"
+    >
+      <div className="loading-wave" aria-hidden="true">
         <div className="loading-bar"></div>
         <div className="loading-bar"></div>
         <div className="loading-bar"></div>
         <div className="loading-bar"></div>
       </div>
+      <span className="sr-only">Loading</span>
     </div>
   );
 };

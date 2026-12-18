@@ -1,4 +1,3 @@
-/* eslint-disable */
 "use client";
 
 import { store, persistor } from "@/redux/store";
@@ -11,12 +10,11 @@ const ReduxProvider = ({ children }: { children: React.ReactNode }) => {
     <Provider store={store}>
       <PersistGate
         loading={
-          <div className="min-h-screen flex items-center justify-center">
+          <div className="flex min-h-screen items-center justify-center">
             <Loader />
           </div>
         }
         persistor={persistor}
-        onBeforeLift={() => console.log("🔥 Persisted state rehydrated")}
       >
         {children}
       </PersistGate>

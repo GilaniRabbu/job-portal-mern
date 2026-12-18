@@ -1,12 +1,17 @@
-import UserDetail from '@/components/home/user-detail';
-import React from 'react';
+import type { Metadata } from "next";
+import ProtectedRoute from "@/components/auth/ProtectedRoute";
+import UserDetail from "@/components/home/user-detail";
 
-const page = () => {
-    return (
-        <div>
-            <UserDetail />
-        </div>
-    );
+export const metadata: Metadata = {
+  title: "Profile",
 };
 
-export default page;
+const UserDetailPage = () => {
+  return (
+    <ProtectedRoute>
+      <UserDetail />
+    </ProtectedRoute>
+  );
+};
+
+export default UserDetailPage;

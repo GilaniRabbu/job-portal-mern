@@ -3,13 +3,18 @@ import Link from "next/link";
 
 const Logo = () => {
   return (
-    <Link href="/">
+    <Link
+      href="/"
+      aria-label="JobFinder home"
+      className="inline-flex shrink-0 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#05AF2B]"
+    >
       <Image
         src="/logo.png"
-        alt="Logo"
+        alt="JobFinder"
         width={150}
         height={50}
-        className="object-contain"
+        priority
+        className="h-10 w-auto object-contain"
       />
     </Link>
   );
