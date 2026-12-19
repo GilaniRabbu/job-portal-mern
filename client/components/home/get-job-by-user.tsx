@@ -3,7 +3,18 @@
 import { useEffect, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
-import { Edit, Loader2, Save, Trash2, X } from "lucide-react";
+import {
+  Briefcase,
+  CalendarDays,
+  Edit,
+  Loader2,
+  Plus,
+  Save,
+  Tags,
+  Trash2,
+  X,
+} from "lucide-react";
+import Link from "next/link";
 import {
   useDeleteJobMutation,
   useGetMyJobsQuery,
@@ -31,6 +42,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { formatDate } from "@/lib/formatDate";
 
 interface EditFormData {
   title: string;
@@ -45,25 +57,16 @@ interface EditFormData {
 const PROJECT_TYPES = ["Fixed", "Hourly", "Milestone"];
 
 const fieldClassName =
-  "mt-1 border-white/10 bg-white/5 text-white placeholder:text-white/40 focus-visible:border-[#05AF2B] focus-visible:ring-[#05AF2B]/40";
+  "mt-1.5 h-11 rounded-xl border-border bg-background text-foreground placeholder:text-muted-foreground focus-visible:border-[#05AF2B] focus-visible:ring-[#05AF2B]/20";
+
+const textareaClassName =
+  "mt-1.5 min-h-32 rounded-xl border-border bg-background text-foreground placeholder:text-muted-foreground focus-visible:border-[#05AF2B] focus-visible:ring-[#05AF2B]/20";
 
 const splitList = (value: string): string[] =>
   value
     .split(",")
     .map((item) => item.trim())
     .filter(Boolean);
-
-const formatCreatedDate = (value: string): string => {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) {
-    return "Unknown date";
-  }
-  return date.toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
-};
 
 export default function GetJobByUser() {
   const [editDialogOpen, setEditDialogOpen] = useState(false);
@@ -87,11 +90,14 @@ export default function GetJobByUser() {
 
   useEffect(() => {
     if (isError) {
-      toast.error(
-        getApiErrorMessage(error, "Failed to load your jobs.")
-      );
+      toast.error(getApiErrorMessage(error, "Failed to load your jobs."));
     }
   }, [isError, error]);
+
+  const categoryCount = new Set(
+    jobs.flatMap((job) => job.categories ?? []).map((item) => item.trim())
+  ).size;
+  const latestJobDate = jobs[0]?.createdAt ? formatDate(jobs[0].createdAt) : null;
 
   const openEditDialog = (job: Job) => {
     setSelectedJob(job);
@@ -164,24 +170,69 @@ export default function GetJobByUser() {
 
   return (
     <>
-      <div className="w-full rounded-2xl bg-[#071400] p-6 text-white shadow-xl sm:p-8 lg:p-10">
-        <div className="mb-6">
-          <h2 className="text-xl font-bold text-white sm:text-2xl">My Jobs</h2>
-          <p className="mt-1 text-sm text-white/60">
-            {jobs.length} {jobs.length === 1 ? "job" : "jobs"} posted
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 mb-4">
+        <div className="rounded-2xl border border-border bg-card p-5">
+          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <Briefcase size={16} aria-hidden="true" />
+            Total postings
+          </div>
+          <p className="mt-2 text-3xl font-bold text-foreground">
+            {isLoading ? "—" : jobs.length}
           </p>
+        </div>
+        <div className="rounded-2xl border border-border bg-card p-5">
+          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <Tags size={16} aria-hidden="true" />
+            Categories used
+          </div>
+          <p className="mt-2 text-3xl font-bold text-foreground">
+            {isLoading ? "—" : categoryCount}
+          </p>
+        </div>
+        <div className="rounded-2xl border border-border bg-card p-5">
+          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <CalendarDays size={16} aria-hidden="true" />
+            Latest posting
+          </div>
+          <p className="mt-2 text-lg font-semibold text-foreground sm:text-xl">
+            {isLoading ? "—" : latestJobDate ?? "No postings yet"}
+          </p>
+        </div>
+      </div>
+
+      <div className="rounded-3xl border border-border bg-card p-5 shadow-[0_1px_2px_rgba(7,20,0,0.04)] sm:p-8">
+        <div className="mb-6 flex flex-col gap-1 border-b border-border pb-5 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="text-xl font-bold text-foreground sm:text-2xl">
+              My Jobs
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {isLoading
+                ? "Loading your postings..."
+                : `${jobs.length} ${jobs.length === 1 ? "job" : "jobs"} posted`}
+            </p>
+          </div>
         </div>
 
         {isLoading ? (
           <div
-            className="flex h-64 items-center justify-center"
+            className="space-y-4"
             role="status"
             aria-live="polite"
           >
-            <Loader2
-              className="h-10 w-10 animate-spin text-[#05AF2B]"
-              aria-hidden="true"
-            />
+            {Array.from({ length: 2 }).map((_, index) => (
+              <div
+                key={index}
+                className="rounded-2xl border border-border p-5"
+              >
+                <div className="mb-3 h-5 w-1/2 animate-pulse rounded bg-muted" />
+                <div className="mb-4 h-3 w-full animate-pulse rounded bg-muted" />
+                <div className="flex gap-2">
+                  <div className="h-6 w-20 animate-pulse rounded-full bg-muted" />
+                  <div className="h-6 w-24 animate-pulse rounded-full bg-muted" />
+                </div>
+              </div>
+            ))}
             <span className="sr-only">Loading your jobs</span>
           </div>
         ) : jobs.length > 0 ? (
@@ -189,12 +240,17 @@ export default function GetJobByUser() {
             {jobs.map((job) => (
               <article
                 key={job._id}
-                className="rounded-xl border border-white/10 bg-white/5 p-4 transition-colors hover:border-white/20 hover:bg-white/[0.07] sm:p-6"
+                className="rounded-2xl border border-border bg-background/60 p-5 transition-all duration-200 hover:border-[#05AF2B]/35 hover:bg-background"
               >
                 <div className="mb-3 flex items-start justify-between gap-3">
-                  <h3 className="min-w-0 break-words text-base font-semibold text-white sm:text-lg">
-                    {job.title}
-                  </h3>
+                  <div className="min-w-0">
+                    <h3 className="break-words text-base font-semibold text-foreground sm:text-lg">
+                      {job.title}
+                    </h3>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      Posted on {formatDate(job.createdAt)}
+                    </p>
+                  </div>
                   <div className="flex shrink-0 gap-2">
                     <Button
                       type="button"
@@ -203,7 +259,7 @@ export default function GetJobByUser() {
                       onClick={() => openEditDialog(job)}
                       aria-label={`Edit ${job.title}`}
                       title="Edit job"
-                      className="border-white/15 bg-white/5 text-white hover:border-white/30 hover:bg-white/10 hover:text-white"
+                      className="h-9 w-9 rounded-full border-border bg-card text-foreground hover:border-[#05AF2B]/40 hover:bg-muted"
                       disabled={isUpdating || isDeleting}
                     >
                       <Edit aria-hidden="true" />
@@ -215,7 +271,7 @@ export default function GetJobByUser() {
                       onClick={() => setJobToDelete(job)}
                       aria-label={`Delete ${job.title}`}
                       title="Delete job"
-                      className="bg-red-600/80 text-white hover:bg-red-600"
+                      className="h-9 w-9 rounded-full bg-red-50 text-red-600 hover:bg-red-100"
                       disabled={isUpdating || isDeleting}
                     >
                       <Trash2 aria-hidden="true" />
@@ -223,127 +279,99 @@ export default function GetJobByUser() {
                   </div>
                 </div>
 
-                <p className="mb-4 line-clamp-2 text-sm text-white/70">
+                <p className="mb-4 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
                   {job.description}
                 </p>
 
-                <div className="mb-4 grid grid-cols-1 gap-4 text-sm sm:grid-cols-2 lg:grid-cols-3">
-                  <div>
-                    <p className="mb-1 text-xs uppercase tracking-wide text-white/50">
-                      Type
-                    </p>
-                    <Badge
-                      variant="secondary"
-                      className="border border-blue-400/20 bg-blue-500/15 text-blue-100"
-                    >
+                <div className="flex flex-wrap items-center gap-2">
+                  {job.projectType && (
+                    <Badge className="rounded-full border border-[#05AF2B]/20 bg-[#05AF2B]/10 px-2.5 py-0.5 text-[#0b6b1f]">
                       {job.projectType}
                     </Badge>
-                  </div>
-                  <div>
-                    <p className="mb-1 text-xs uppercase tracking-wide text-white/50">
-                      Workplace
-                    </p>
-                    <Badge
-                      variant="secondary"
-                      className="border border-purple-400/20 bg-purple-500/15 text-purple-100"
-                    >
-                      {job.workplace || "Not specified"}
-                    </Badge>
-                  </div>
-                  <div>
-                    <p className="mb-1 text-xs uppercase tracking-wide text-white/50">
-                      Price
-                    </p>
-                    <Badge
-                      variant="secondary"
-                      className="border border-green-400/20 bg-green-500/15 text-green-100"
-                    >
-                      {job.priceRange}
-                    </Badge>
-                  </div>
-                  {(job.categories ?? []).length > 0 && (
-                    <div>
-                      <p className="mb-1 text-xs uppercase tracking-wide text-white/50">
-                        Categories
-                      </p>
-                      <div className="flex flex-wrap gap-1.5">
-                        {job.categories.slice(0, 3).map((category, index) => (
-                          <Badge
-                            key={`${category}-${index}`}
-                            variant="outline"
-                            className="border-white/15 text-xs text-white/70"
-                          >
-                            {category}
-                          </Badge>
-                        ))}
-                        {job.categories.length > 3 && (
-                          <span className="text-xs text-white/50">
-                            +{job.categories.length - 3}
-                          </span>
-                        )}
-                      </div>
-                    </div>
                   )}
-                  {(job.tags ?? []).length > 0 && (
-                    <div>
-                      <p className="mb-1 text-xs uppercase tracking-wide text-white/50">
-                        Tags
-                      </p>
-                      <div className="flex flex-wrap gap-1.5">
-                        {job.tags.slice(0, 3).map((tag, index) => (
-                          <Badge
-                            key={`${tag}-${index}`}
-                            variant="outline"
-                            className="border-white/15 text-xs text-white/70"
-                          >
-                            {tag}
-                          </Badge>
-                        ))}
-                        {job.tags.length > 3 && (
-                          <span className="text-xs text-white/50">
-                            +{job.tags.length - 3}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  )}
+                  <Badge
+                    variant="outline"
+                    className="rounded-full border-border bg-card px-2.5 py-0.5 text-muted-foreground"
+                  >
+                    {job.workplace || "Not specified"}
+                  </Badge>
+                  <Badge
+                    variant="outline"
+                    className="rounded-full border-border bg-card px-2.5 py-0.5 font-semibold text-foreground"
+                  >
+                    {job.priceRange}
+                  </Badge>
                 </div>
 
-                <div className="border-t border-white/10 pt-3">
-                  <p className="text-xs text-white/50">
-                    Posted on {formatCreatedDate(job.createdAt)}
-                  </p>
-                </div>
+                {((job.categories ?? []).length > 0 ||
+                  (job.tags ?? []).length > 0) && (
+                  <div className="mt-4 flex flex-wrap gap-1.5 border-t border-border pt-3">
+                    {(job.categories ?? []).map((category, index) => (
+                      <span
+                        key={`cat-${category}-${index}`}
+                        className="rounded-full bg-[#05AF2B]/10 px-2.5 py-0.5 text-xs text-[#0b6b1f]"
+                      >
+                        {category}
+                      </span>
+                    ))}
+                    {(job.tags ?? []).map((tag, index) => (
+                      <span
+                        key={`tag-${tag}-${index}`}
+                        className="rounded-full bg-muted px-2.5 py-0.5 text-xs text-muted-foreground"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                )}
               </article>
             ))}
           </div>
         ) : (
-          <div className="flex flex-col items-center gap-2 py-16 text-center">
-            <p className="text-lg text-white/80">
-              You haven&apos;t created any jobs yet.
-            </p>
-            <p className="text-sm text-white/50">
-              Use the Create Job button above to post your first role.
-            </p>
+          <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border px-6 py-14 text-center">
+            <span
+              className="flex h-14 w-14 items-center justify-center rounded-2xl bg-muted text-muted-foreground"
+              aria-hidden="true"
+            >
+              <Briefcase size={26} />
+            </span>
+            <div>
+              <p className="text-lg font-semibold text-foreground">
+                You haven&apos;t created any jobs yet.
+              </p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Use the Create Job button above to post your first role.
+              </p>
+            </div>
+            <Button
+              asChild
+              variant="outline"
+              className="mt-2 rounded-full border-border bg-background text-foreground hover:bg-muted"
+            >
+              <Link href="/jobs">
+                <Plus aria-hidden="true" />
+                Browse jobs for inspiration
+              </Link>
+            </Button>
           </div>
         )}
       </div>
 
       {/* Edit dialog */}
       <Dialog open={editDialogOpen} onOpenChange={handleEditOpenChange}>
-        <DialogContent className="max-h-[90vh] overflow-y-auto border-white/10 bg-[#071400] text-white sm:max-w-2xl">
+        <DialogContent className="max-h-[90vh] overflow-y-auto border-border bg-card text-card-foreground sm:max-w-2xl">
           <DialogHeader>
-            <DialogTitle className="text-lg font-semibold text-white">
+            <DialogTitle className="text-lg font-semibold text-foreground">
               Edit Job
             </DialogTitle>
-            <DialogDescription className="text-white/70">
+            <DialogDescription className="text-muted-foreground">
               Update the details of your job posting.
             </DialogDescription>
           </DialogHeader>
 
           <form onSubmit={handleSubmit(onSubmitEdit)} className="space-y-4">
             <div>
-              <Label htmlFor="edit-title" className="text-white/80">
+              <Label htmlFor="edit-title" className="text-foreground">
                 Title
               </Label>
               <Input
@@ -353,14 +381,14 @@ export default function GetJobByUser() {
                 maxLength={200}
               />
               {errors.title && (
-                <p className="mt-1 text-sm text-red-400">
+                <p className="mt-1 text-sm text-red-600">
                   {errors.title.message}
                 </p>
               )}
             </div>
 
             <div>
-              <Label htmlFor="edit-description" className="text-white/80">
+              <Label htmlFor="edit-description" className="text-foreground">
                 Description
               </Label>
               <Textarea
@@ -368,11 +396,11 @@ export default function GetJobByUser() {
                 {...register("description", {
                   required: "Description is required",
                 })}
-                className={`min-h-28 ${fieldClassName}`}
+                className={textareaClassName}
                 maxLength={5000}
               />
               {errors.description && (
-                <p className="mt-1 text-sm text-red-400">
+                <p className="mt-1 text-sm text-red-600">
                   {errors.description.message}
                 </p>
               )}
@@ -380,7 +408,7 @@ export default function GetJobByUser() {
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <Label htmlFor="edit-project-type" className="text-white/80">
+                <Label htmlFor="edit-project-type" className="text-foreground">
                   Project Type
                 </Label>
                 <input
@@ -404,7 +432,7 @@ export default function GetJobByUser() {
                   >
                     <SelectValue placeholder="Select type" />
                   </SelectTrigger>
-                  <SelectContent className="border-white/10 bg-[#071400] text-white">
+                  <SelectContent>
                     {PROJECT_TYPES.map((type) => (
                       <SelectItem key={type} value={type}>
                         {type}
@@ -413,14 +441,14 @@ export default function GetJobByUser() {
                   </SelectContent>
                 </Select>
                 {errors.projectType && (
-                  <p className="mt-1 text-sm text-red-400">
+                  <p className="mt-1 text-sm text-red-600">
                     {errors.projectType.message}
                   </p>
                 )}
               </div>
 
               <div>
-                <Label htmlFor="edit-price-range" className="text-white/80">
+                <Label htmlFor="edit-price-range" className="text-foreground">
                   Price Range
                 </Label>
                 <Input
@@ -433,7 +461,7 @@ export default function GetJobByUser() {
                   maxLength={100}
                 />
                 {errors.priceRange && (
-                  <p className="mt-1 text-sm text-red-400">
+                  <p className="mt-1 text-sm text-red-600">
                     {errors.priceRange.message}
                   </p>
                 )}
@@ -441,7 +469,7 @@ export default function GetJobByUser() {
             </div>
 
             <div>
-              <Label htmlFor="edit-workplace" className="text-white/80">
+              <Label htmlFor="edit-workplace" className="text-foreground">
                 Workplace
               </Label>
               <Input
@@ -455,7 +483,7 @@ export default function GetJobByUser() {
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <Label htmlFor="edit-tags" className="text-white/80">
+                <Label htmlFor="edit-tags" className="text-foreground">
                   Tags (comma-separated)
                 </Label>
                 <Input
@@ -467,7 +495,7 @@ export default function GetJobByUser() {
               </div>
 
               <div>
-                <Label htmlFor="edit-categories" className="text-white/80">
+                <Label htmlFor="edit-categories" className="text-foreground">
                   Categories (comma-separated)
                 </Label>
                 <Input
@@ -485,7 +513,7 @@ export default function GetJobByUser() {
                 variant="outline"
                 onClick={closeEditDialog}
                 disabled={isUpdating}
-                className="border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
+                className="rounded-full border-border bg-background text-foreground hover:bg-muted"
               >
                 <X aria-hidden="true" />
                 Cancel
@@ -493,7 +521,7 @@ export default function GetJobByUser() {
               <Button
                 type="submit"
                 disabled={isUpdating}
-                className="bg-[#05AF2B] text-white hover:bg-[#049a25]"
+                className="rounded-full bg-[#05AF2B] text-white hover:bg-[#049a25]"
               >
                 {isUpdating ? (
                   <Loader2 className="animate-spin" aria-hidden="true" />
@@ -516,12 +544,12 @@ export default function GetJobByUser() {
           }
         }}
       >
-        <DialogContent className="border-white/10 bg-[#071400] text-white sm:max-w-md">
+        <DialogContent className="border-border bg-card text-card-foreground sm:max-w-md">
           <DialogHeader>
-            <DialogTitle className="text-lg font-semibold text-white">
+            <DialogTitle className="text-lg font-semibold text-foreground">
               Delete Job
             </DialogTitle>
-            <DialogDescription className="text-white/70">
+            <DialogDescription className="text-muted-foreground">
               Are you sure you want to delete &ldquo;{jobToDelete?.title}
               &rdquo;? This action cannot be undone.
             </DialogDescription>
@@ -532,7 +560,7 @@ export default function GetJobByUser() {
               variant="outline"
               onClick={() => setJobToDelete(null)}
               disabled={isDeleting}
-              className="border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
+              className="rounded-full border-border bg-background text-foreground hover:bg-muted"
             >
               Cancel
             </Button>
@@ -541,7 +569,7 @@ export default function GetJobByUser() {
               variant="destructive"
               onClick={() => jobToDelete && handleDelete(jobToDelete._id)}
               disabled={isDeleting}
-              className="bg-red-600 text-white hover:bg-red-700"
+              className="rounded-full bg-red-600 text-white hover:bg-red-700"
             >
               {isDeleting ? (
                 <Loader2 className="animate-spin" aria-hidden="true" />

@@ -52,7 +52,10 @@ const EMPTY_FORM: JobFormFields = {
 const PROJECT_TYPES = ["Fixed", "Hourly", "Milestone"];
 
 const fieldClassName =
-  "mt-1 border-white/10 bg-white/5 text-white placeholder:text-white/40 focus-visible:border-[#05AF2B] focus-visible:ring-[#05AF2B]/40";
+  "mt-1.5 h-11 rounded-xl border-border bg-background text-foreground placeholder:text-muted-foreground focus-visible:border-[#05AF2B] focus-visible:ring-[#05AF2B]/20";
+
+const textareaClassName =
+  "mt-1.5 min-h-32 rounded-xl border-border bg-background text-foreground placeholder:text-muted-foreground focus-visible:border-[#05AF2B] focus-visible:ring-[#05AF2B]/20";
 
 const splitList = (value: string): string[] =>
   value
@@ -122,25 +125,25 @@ const CreateJobForm = () => {
       <DialogTrigger asChild>
         <Button
           type="button"
-          className="rounded-full bg-[#05AF2B] px-5 text-white hover:bg-[#049a25]"
+          className="h-11 rounded-full bg-[#05AF2B] px-5 font-semibold text-white shadow-[0_12px_28px_-14px_rgba(5,175,43,0.7)] hover:bg-[#049a25]"
         >
           <Plus aria-hidden="true" />
           Create Job
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-h-[90vh] overflow-y-auto border-white/10 bg-[#071400] text-white sm:max-w-lg">
+      <DialogContent className="max-h-[90vh] overflow-y-auto border-border bg-card text-card-foreground sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle className="text-lg font-semibold text-white">
+          <DialogTitle className="text-lg font-semibold text-foreground">
             Create Job
           </DialogTitle>
-          <DialogDescription className="text-white/70">
+          <DialogDescription className="text-muted-foreground">
             Fill in the details of the role you want to post.
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div>
-            <Label htmlFor="create-title" className="text-white/80">
+            <Label htmlFor="create-title" className="text-foreground">
               Title
             </Label>
             <Input
@@ -152,13 +155,15 @@ const CreateJobForm = () => {
               maxLength={200}
             />
             {errors.title && (
-              <p className="mt-1 text-sm text-red-400">{errors.title.message}</p>
+              <p className="mt-1 text-sm text-red-600">
+                {errors.title.message}
+              </p>
             )}
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <Label htmlFor="create-project-type" className="text-white/80">
+              <Label htmlFor="create-project-type" className="text-foreground">
                 Project Type
               </Label>
               <input
@@ -182,7 +187,7 @@ const CreateJobForm = () => {
                 >
                   <SelectValue placeholder="Select type" />
                 </SelectTrigger>
-                <SelectContent className="border-white/10 bg-[#071400] text-white">
+                <SelectContent>
                   {PROJECT_TYPES.map((type) => (
                     <SelectItem key={type} value={type}>
                       {type}
@@ -191,14 +196,14 @@ const CreateJobForm = () => {
                 </SelectContent>
               </Select>
               {errors.projectType && (
-                <p className="mt-1 text-sm text-red-400">
+                <p className="mt-1 text-sm text-red-600">
                   {errors.projectType.message}
                 </p>
               )}
             </div>
 
             <div>
-              <Label htmlFor="create-price-range" className="text-white/80">
+              <Label htmlFor="create-price-range" className="text-foreground">
                 Price Range
               </Label>
               <Input
@@ -212,7 +217,7 @@ const CreateJobForm = () => {
                 maxLength={100}
               />
               {errors.priceRange && (
-                <p className="mt-1 text-sm text-red-400">
+                <p className="mt-1 text-sm text-red-600">
                   {errors.priceRange.message}
                 </p>
               )}
@@ -220,7 +225,7 @@ const CreateJobForm = () => {
           </div>
 
           <div>
-            <Label htmlFor="create-workplace" className="text-white/80">
+            <Label htmlFor="create-workplace" className="text-foreground">
               Workplace
             </Label>
             <Input
@@ -234,7 +239,7 @@ const CreateJobForm = () => {
           </div>
 
           <div>
-            <Label htmlFor="create-description" className="text-white/80">
+            <Label htmlFor="create-description" className="text-foreground">
               Description
             </Label>
             <Textarea
@@ -243,11 +248,11 @@ const CreateJobForm = () => {
                 required: "Description is required",
               })}
               placeholder="Describe the role, responsibilities and requirements..."
-              className={`min-h-28 ${fieldClassName}`}
+              className={textareaClassName}
               maxLength={5000}
             />
             {errors.description && (
-              <p className="mt-1 text-sm text-red-400">
+              <p className="mt-1 text-sm text-red-600">
                 {errors.description.message}
               </p>
             )}
@@ -255,7 +260,7 @@ const CreateJobForm = () => {
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <Label htmlFor="create-tags" className="text-white/80">
+              <Label htmlFor="create-tags" className="text-foreground">
                 Tags (comma-separated)
               </Label>
               <Input
@@ -268,7 +273,7 @@ const CreateJobForm = () => {
             </div>
 
             <div>
-              <Label htmlFor="create-categories" className="text-white/80">
+              <Label htmlFor="create-categories" className="text-foreground">
                 Categories (comma-separated)
               </Label>
               <Input
@@ -281,9 +286,9 @@ const CreateJobForm = () => {
             </div>
           </div>
 
-          <p className="text-xs text-white/50">
+          <p className="rounded-xl bg-muted px-3 py-2 text-xs text-muted-foreground">
             Posting as{" "}
-            <span className="font-medium text-white/80">
+            <span className="font-semibold text-foreground">
               {user?.name || "your account"}
             </span>
           </p>
@@ -294,14 +299,14 @@ const CreateJobForm = () => {
               variant="outline"
               onClick={() => handleOpenChange(false)}
               disabled={isLoading}
-              className="border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
+              className="rounded-full border-border bg-background text-foreground hover:bg-muted"
             >
               Cancel
             </Button>
             <Button
               type="submit"
               disabled={isLoading}
-              className="bg-[#05AF2B] text-white hover:bg-[#049a25]"
+              className="rounded-full bg-[#05AF2B] text-white hover:bg-[#049a25]"
             >
               {isLoading && (
                 <Loader2 className="animate-spin" aria-hidden="true" />

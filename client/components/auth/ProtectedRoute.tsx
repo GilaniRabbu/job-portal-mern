@@ -23,12 +23,19 @@ export default function ProtectedRoute({
   if (!user) {
     return (
       <div
-        className="flex min-h-[60vh] items-center justify-center"
+        className="flex min-h-[60vh] flex-col items-center justify-center gap-3"
         role="status"
         aria-live="polite"
       >
-        <Loader2 className="h-8 w-8 animate-spin text-[#05AF2B]" />
-        <span className="sr-only">Redirecting to login</span>
+        <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#05AF2B]/10">
+          <Loader2
+            className="h-6 w-6 animate-spin text-[#05AF2B]"
+            aria-hidden="true"
+          />
+        </span>
+        <p className="text-sm text-muted-foreground">
+          Redirecting you to log in...
+        </p>
       </div>
     );
   }

@@ -1,7 +1,7 @@
 const Loader = () => {
   return (
     <div
-      className="flex flex-col items-center justify-center space-y-6 bg-white"
+      className="flex flex-col items-center justify-center space-y-6"
       role="status"
       aria-live="polite"
     >

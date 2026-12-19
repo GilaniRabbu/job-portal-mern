@@ -1,5 +1,5 @@
-import GetAllJobs from "@/components/home/get-all-jobs";
+import HomePage from "@/components/home/home-page";
 
 export default function Home() {
-  return <GetAllJobs />;
+  return <HomePage />;
 }
